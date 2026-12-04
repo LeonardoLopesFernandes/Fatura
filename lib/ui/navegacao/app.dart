@@ -133,6 +133,7 @@ class _AppNavegacaoState extends State<AppNavegacao> {
             onAdicionarCompra: (nome) => _push('novaCompra', arguments: nome),
             onDetalharComprador: (id) => _push('detalhe', arguments: id),
             onEditarFaturaBanco: (id) => _push('faturaBanco', arguments: id),
+            onEditarBanco: (id) => _push('editarBanco', arguments: id),
           ),
         );
       case 'devedores':
@@ -222,6 +223,7 @@ class _AppNavegacaoState extends State<AppNavegacao> {
             onAdicionarCompra: (nome) => _push('novaCompra', arguments: nome),
             onDetalharComprador: (id) => _push('detalhe', arguments: id),
             onEditarFaturaBanco: (id) => _push('faturaBanco', arguments: id),
+            onEditarBanco: (id) => _push('editarBanco', arguments: id),
           ),
         );
     }

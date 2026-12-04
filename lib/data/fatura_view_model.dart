@@ -7,6 +7,7 @@ import '../models/comprador.dart';
 import '../models/compra.dart';
 import '../models/mes.dart';
 import '../models/grupo.dart';
+import '../models/modo_visualizacao.dart';
 import 'catalogo_cores.dart';
 import 'catalogo_icones.dart';
 import 'icones_recentes.dart';
@@ -23,6 +24,9 @@ class FaturaViewModel extends ChangeNotifier {
   List<Compra> _compras = [];
   List<Compra> _fixas = [];
   Map<String, double> _faturas = {};
+  Map<String, bool> _faturasPagas = {};
+  ModoVisualizacao _modoDevedores = ModoVisualizacao.lista;
+  ModoVisualizacao _modoBancos = ModoVisualizacao.lista;
 
   int _sequencia = 0;
 
@@ -32,6 +36,8 @@ class FaturaViewModel extends ChangeNotifier {
   List<Compra> get compras => _compras;
   List<Compra> get fixas => _fixas;
   Map<String, double> get faturas => _faturas;
+  ModoVisualizacao get modoDevedores => _modoDevedores;
+  ModoVisualizacao get modoBancos => _modoBancos;
 
   void definirMesSelecionado(Mes mes) {
     _mesSelecionado = mes;
@@ -45,6 +51,10 @@ class FaturaViewModel extends ChangeNotifier {
   Future<void> carregar() async {
     final prefs = await SharedPreferences.getInstance();
     _lembretesAtivos = prefs.getBool('fatura.lembretes') ?? false;
+    _modoDevedores = modoVisualizacaoPorNome(
+        prefs.getString('fatura.visao.devedores'));
+    _modoBancos =
+        modoVisualizacaoPorNome(prefs.getString('fatura.visao.bancos'));
     final texto = prefs.getString('fatura.dados.v1');
     if (texto == null || texto.isEmpty) {
       _bancos = _bancosPadrao();
@@ -74,6 +84,9 @@ class FaturaViewModel extends ChangeNotifier {
       _faturas = {};
       final fat = json['faturas'] as Map<String, dynamic>? ?? {};
       fat.forEach((k, v) => _faturas[k] = (v as num).toDouble());
+      _faturasPagas = {};
+      final pagas = json['faturasPagas'] as Map<String, dynamic>? ?? {};
+      pagas.forEach((k, v) => _faturasPagas[k] = v == true);
     } catch (_) {
       _bancos = _bancosPadrao();
     }
@@ -173,6 +186,7 @@ class FaturaViewModel extends ChangeNotifier {
       'compras': _compras.map((c) => c.toJson()).toList(),
       'fixas': _fixas.map((c) => c.toJson()).toList(),
       'faturas': _faturas,
+      'faturasPagas': _faturasPagas,
     };
   }
 
@@ -199,6 +213,9 @@ class FaturaViewModel extends ChangeNotifier {
       _faturas = {};
       final fat = json['faturas'] as Map<String, dynamic>? ?? {};
       fat.forEach((k, v) => _faturas[k] = (v as num).toDouble());
+      _faturasPagas = {};
+      final pagas = json['faturasPagas'] as Map<String, dynamic>? ?? {};
+      pagas.forEach((k, v) => _faturasPagas[k] = v == true);
       _alterado();
       return true;
     } catch (_) {
@@ -363,6 +380,46 @@ class FaturaViewModel extends ChangeNotifier {
   bool temFaturaInformada(String bancoId) => _faturas.keys
       .any((k) => k.startsWith('$bancoId|') && _faturas[k]! > 0);
 
+  bool faturaPagaNoMes(String bancoId, Mes mes) =>
+      _faturasPagas[_chaveFatura(bancoId, mes)] ?? false;
+
+  void definirFaturaPagaNoMes(String bancoId, Mes mes, bool paga) {
+    final chave = _chaveFatura(bancoId, mes);
+    if (paga) {
+      _faturasPagas[chave] = true;
+    } else {
+      _faturasPagas.remove(chave);
+    }
+    _alterado();
+  }
+
+  bool faturaFechada(String bancoId, Mes mes) {
+    final atual = hojeMes();
+    final comparacao = mes.compareTo(atual);
+    if (comparacao < 0) return true;
+    if (comparacao > 0) return false;
+    final dia = bancoPorId(bancoId)?.diaFechamento;
+    if (dia == null) return false;
+    final agora = DateTime.now();
+    final ultimoDia = DateTime(mes.ano, mes.mes + 1, 0).day;
+    final fechamento = dia.clamp(1, ultimoDia);
+    return agora.day > fechamento;
+  }
+
+  String statusFatura(String bancoId, Mes mes) {
+    if (faturaPagaNoMes(bancoId, mes)) return 'Paga';
+    return faturaFechada(bancoId, mes) ? 'Fechada' : 'Aberta';
+  }
+
+  Map<String, double> totaisPorCategoriaNoMes(Mes mes) {
+    final mapa = <String, double>{};
+    for (final compra in comprasNoMes(mes)) {
+      final chave = compra.categoria ?? 'sem';
+      mapa[chave] = (mapa[chave] ?? 0) + compra.valorIndividual;
+    }
+    return mapa;
+  }
+
   Banco adicionarBanco({
     required String nome,
     required int cor,
@@ -370,6 +427,7 @@ class FaturaViewModel extends ChangeNotifier {
     String? caminhoImagem,
     String? chavePix,
     int? diaVencimento,
+    int? diaFechamento,
   }) {
     if (_bancos.any((b) => b.iconeChave == iconeChave && iconeChave != null)) {
       throw ArgumentError('Ícone já utilizado');
@@ -386,6 +444,7 @@ class FaturaViewModel extends ChangeNotifier {
       iconeArquivo: caminhoImagem,
       chavePix: (pix == null || pix.isEmpty) ? null : pix,
       diaVencimento: _diaValido(diaVencimento),
+      diaFechamento: _diaValido(diaFechamento),
     );
     _bancos.add(banco);
     _alterado();
@@ -396,8 +455,12 @@ class FaturaViewModel extends ChangeNotifier {
       (dia != null && dia >= 1 && dia <= 31) ? dia : null;
 
   bool removerBanco(String id) {
-    if (comprasDoBanco(id).isNotEmpty) return false;
     _bancos.removeWhere((b) => b.id == id);
+    _compras.removeWhere((c) => c.bancoId == id);
+    _fixas.removeWhere((f) => f.bancoId == id);
+    final prefixo = '$id|';
+    _faturas.removeWhere((k, v) => k.startsWith(prefixo));
+    _faturasPagas.removeWhere((k, v) => k.startsWith(prefixo));
     _alterado();
     return true;
   }
@@ -410,6 +473,7 @@ class FaturaViewModel extends ChangeNotifier {
     String? caminhoImagem,
     String? chavePix,
     int? diaVencimento,
+    int? diaFechamento,
   }) {
     final atual = bancoPorId(id);
     if (atual == null) return;
@@ -433,6 +497,7 @@ class FaturaViewModel extends ChangeNotifier {
         corDoIcone: atual.corDoIcone,
         chavePix: (pix == null || pix.isEmpty) ? null : pix,
         diaVencimento: _diaValido(diaVencimento),
+        diaFechamento: _diaValido(diaFechamento),
       );
     }).toList();
     _alterado();
@@ -486,6 +551,7 @@ class FaturaViewModel extends ChangeNotifier {
   bool removerComprador(String id) {
     _compradores.removeWhere((c) => c.id == id);
     _compras.removeWhere((c) => c.compradorId == id);
+    _fixas.removeWhere((f) => f.compradorId == id);
     _alterado();
     return true;
   }
@@ -499,6 +565,7 @@ class FaturaViewModel extends ChangeNotifier {
     required Mes data,
     String? iconeChave,
     String? iconeArquivo,
+    String? categoria,
     bool fixaMensal = false,
   }) {
     if (fixaMensal) {
@@ -512,6 +579,7 @@ class FaturaViewModel extends ChangeNotifier {
         data: data,
         iconeChave: iconeArquivo != null ? null : iconeChave,
         iconeArquivo: iconeArquivo,
+        categoria: categoria,
       ));
       materializarFixas(_mesSelecionado);
       _alterado();
@@ -527,6 +595,7 @@ class FaturaViewModel extends ChangeNotifier {
       data: data,
       iconeChave: iconeArquivo != null ? null : iconeChave,
       iconeArquivo: iconeArquivo,
+      categoria: categoria,
     ));
     IconesRecentes.registrar(iconeChave);
     _alterado();
@@ -552,6 +621,7 @@ class FaturaViewModel extends ChangeNotifier {
           iconeChave: fixa.iconeChave,
           iconeArquivo: fixa.iconeArquivo,
           origemFixaId: fixa.id,
+          categoria: fixa.categoria,
         ));
         mudou = true;
       }
@@ -582,7 +652,9 @@ class FaturaViewModel extends ChangeNotifier {
     Mes? data,
     String? iconeChave,
     String? iconeArquivo,
+    String? categoria,
     bool limparIcone = false,
+    bool limparCategoria = false,
   }) {
     _compras = _compras.map((c) {
       if (c.id != id) return c;
@@ -610,6 +682,7 @@ class FaturaViewModel extends ChangeNotifier {
           data: data ?? c.data,
           pagasPorMes: novasPagas,
           origemFixaId: c.origemFixaId,
+          categoria: limparCategoria ? null : (categoria ?? c.categoria),
         );
       }
       return Compra(
@@ -626,6 +699,7 @@ class FaturaViewModel extends ChangeNotifier {
         iconeArquivo:
             iconeArquivo ?? (iconeChave != null ? null : c.iconeArquivo),
         origemFixaId: c.origemFixaId,
+        categoria: limparCategoria ? null : (categoria ?? c.categoria),
       );
     }).toList();
     IconesRecentes.registrar(iconeChave);
@@ -668,6 +742,7 @@ class FaturaViewModel extends ChangeNotifier {
     _compras = [];
     _fixas = [];
     _faturas = {};
+    _faturasPagas = {};
     _alterado();
   }
 
@@ -699,6 +774,22 @@ class FaturaViewModel extends ChangeNotifier {
     _lembretesAtivos = valor;
     SharedPreferences.getInstance().then(
       (p) => p.setBool('fatura.lembretes', valor),
+    );
+    notifyListeners();
+  }
+
+  void definirModoDevedores(ModoVisualizacao modo) {
+    _modoDevedores = modo;
+    SharedPreferences.getInstance().then(
+      (p) => p.setString('fatura.visao.devedores', modo.name),
+    );
+    notifyListeners();
+  }
+
+  void definirModoBancos(ModoVisualizacao modo) {
+    _modoBancos = modo;
+    SharedPreferences.getInstance().then(
+      (p) => p.setString('fatura.visao.bancos', modo.name),
     );
     notifyListeners();
   }

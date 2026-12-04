@@ -8,6 +8,7 @@ class Banco {
   final int? corDoIcone;
   final String? chavePix;
   final int? diaVencimento;
+  final int? diaFechamento;
 
   Banco({
     required this.id,
@@ -19,6 +20,7 @@ class Banco {
     this.corDoIcone,
     this.chavePix,
     this.diaVencimento,
+    this.diaFechamento,
   });
 
   bool temLogo() => iconeRes != null || iconeArquivo != null;
@@ -33,6 +35,7 @@ class Banco {
     int? corDoIcone,
     String? chavePix,
     int? diaVencimento,
+    int? diaFechamento,
   }) {
     return Banco(
       id: id ?? this.id,
@@ -44,6 +47,7 @@ class Banco {
       corDoIcone: corDoIcone ?? this.corDoIcone,
       chavePix: chavePix ?? this.chavePix,
       diaVencimento: diaVencimento ?? this.diaVencimento,
+      diaFechamento: diaFechamento ?? this.diaFechamento,
     );
   }
 
@@ -57,6 +61,7 @@ class Banco {
         if (corDoIcone != null) 'corDoIcone': corDoIcone,
         if (chavePix != null) 'chavePix': chavePix,
         if (diaVencimento != null) 'diaVencimento': diaVencimento,
+        if (diaFechamento != null) 'diaFechamento': diaFechamento,
       };
 
   factory Banco.fromJson(Map<String, dynamic> json) => Banco(
@@ -69,5 +74,6 @@ class Banco {
         corDoIcone: json['corDoIcone'],
         chavePix: json['chavePix'],
         diaVencimento: json['diaVencimento'],
+        diaFechamento: json['diaFechamento'],
       );
 }

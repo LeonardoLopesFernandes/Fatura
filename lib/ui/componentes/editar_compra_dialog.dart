@@ -10,7 +10,10 @@ import '../../ui/tema.dart';
 import '../../ui/temas.dart';
 import '../../ui/componentes/banco_logo.dart';
 import '../../ui/componentes/campo.dart';
+import '../../ui/componentes/seletor_banco_dialog.dart';
+import '../../ui/componentes/seletor_categoria.dart';
 import '../../ui/componentes/seletor_icone_dialog.dart';
+import '../../ui/componentes/seletor_mes.dart';
 import '../../util/formatadores.dart';
 import '../../util/currency_input_formatter.dart';
 import '../../util/imagem_helper.dart';
@@ -33,6 +36,7 @@ class _EditarCompraDialogState extends State<EditarCompraDialog> {
   late String? _bancoId;
   late String? _iconeChave;
   late String? _iconeArquivo;
+  late String? _categoria;
   late bool _iconeManual;
   late bool _tinhaIcone;
   late Mes _mes;
@@ -65,6 +69,7 @@ class _EditarCompraDialogState extends State<EditarCompraDialog> {
     _bancoId = c.bancoId;
     _iconeChave = c.iconeChave;
     _iconeArquivo = c.iconeArquivo;
+    _categoria = c.categoria;
     _iconeManual = c.iconeChave != null || c.iconeArquivo != null;
     _tinhaIcone = c.iconeChave != null || c.iconeArquivo != null;
     _mes = c.data;
@@ -87,7 +92,6 @@ class _EditarCompraDialogState extends State<EditarCompraDialog> {
   @override
   Widget build(BuildContext context) {
     final vm = Provider.of<FaturaViewModel>(context);
-    final meses = ultimosMeses(24, _mes);
     final bancoValido = vm.bancos.any((b) => b.id == _bancoId);
     if (_bancoId == null && vm.bancos.isNotEmpty) {
       _bancoId = vm.bancos.last.id;
@@ -168,54 +172,89 @@ class _EditarCompraDialogState extends State<EditarCompraDialog> {
               vm.bancos.isEmpty
                   ? Text('Cadastre um banco primeiro.',
                       style: TextStyle(color: context.cores.textoSuave, fontSize: 13))
-                  : SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        spacing: 8,
-                        children: vm.bancos.map((banco) {
-                          final selecionado = banco.id == _bancoId;
-                          return GestureDetector(
-                            onTap: () =>
-                                setState(() => _bancoId = banco.id),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: selecionado
-                                    ? Color(banco.cor)
-                                    : context.cores.superficieElevada,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: selecionado
-                                      ? context.cores.texto
-                                      : context.cores.texto.withOpacity(0.12),
-                                  width: 1.5,
-                                ),
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 6),
-                              child: Row(
-                                children: [
-                                  BancoLogo(
-                                      banco: banco,
-                                      tamanho: 30,
-                                      raio: 8),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    banco.nome,
-                                    style: TextStyle(
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            spacing: 8,
+                            children: vm.bancos.map((banco) {
+                              final selecionado = banco.id == _bancoId;
+                              return GestureDetector(
+                                onTap: () =>
+                                    setState(() => _bancoId = banco.id),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: selecionado
+                                        ? Color(banco.cor)
+                                        : context.cores.superficieElevada,
+                                    borderRadius:
+                                        BorderRadius.circular(12),
+                                    border: Border.all(
                                       color: selecionado
-                                          ? contrastePara(banco.cor)
-                                          : context.cores.texto,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
+                                          ? context.cores.texto
+                                          : context.cores.texto
+                                              .withOpacity(0.12),
+                                      width: 1.5,
                                     ),
                                   ),
-                                ],
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 6),
+                                  child: Row(
+                                    children: [
+                                      BancoLogo(
+                                          banco: banco,
+                                          tamanho: 30,
+                                          raio: 8),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        banco.nome,
+                                        style: TextStyle(
+                                          color: selecionado
+                                              ? contrastePara(banco.cor)
+                                              : context.cores.texto,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: () async {
+                            final id = await mostrarSeletorBanco(
+                              context,
+                              bancos: vm.bancos,
+                              atual: _bancoId,
+                            );
+                            if (id != null) {
+                              setState(() => _bancoId = id);
+                            }
+                          },
+                          icon: Icon(Icons.grid_view,
+                              color: context.cores.azulClaro,
+                              size: 16),
+                          label: Text('Ver todos em grade',
+                              style: TextStyle(
+                                  color: context.cores.azulClaro,
+                                  fontSize: 13)),
+                        ),
+                      ],
                     ),
+            ),
+            const SizedBox(height: 10),
+            Campo(
+              'Categoria',
+              SeletorCategoria(
+                selecionada: _categoria,
+                onChanged: (categoria) =>
+                    setState(() => _categoria = categoria),
+              ),
             ),
             const SizedBox(height: 10),
             Campo(
@@ -349,21 +388,9 @@ class _EditarCompraDialogState extends State<EditarCompraDialog> {
               ],
             ),
             const SizedBox(height: 10),
-            Campo(
-              'Mês de referência',
-              DropdownButtonFormField<Mes>(
-                value: _mes,
-                items: meses.map((m) {
-                  return DropdownMenuItem(
-                    value: m,
-                    child: Text(rotuloMesLongo(m),
-                        style: TextStyle(color: context.cores.texto)),
-                  );
-                }).toList(),
-                onChanged: (m) => setState(() => _mes = m!),
-                dropdownColor: context.cores.superficieElevada,
-                decoration: campoCores(''),
-              ),
+            CampoMes(
+              valor: _mes,
+              onChanged: (m) => setState(() => _mes = m),
             ),
           ],
         ),
@@ -395,6 +422,8 @@ class _EditarCompraDialogState extends State<EditarCompraDialog> {
                       bancoId: _bancoId!,
                       data: _mes,
                       iconeArquivo: _iconeArquivo,
+                      categoria: _categoria,
+                      limparCategoria: _categoria == null,
                     );
                   } else if (_iconeChave != null) {
                     vm.editarCompra(
@@ -405,6 +434,8 @@ class _EditarCompraDialogState extends State<EditarCompraDialog> {
                       bancoId: _bancoId!,
                       data: _mes,
                       iconeChave: _iconeChave,
+                      categoria: _categoria,
+                      limparCategoria: _categoria == null,
                     );
                   } else {
                     vm.editarCompra(
@@ -415,6 +446,8 @@ class _EditarCompraDialogState extends State<EditarCompraDialog> {
                       bancoId: _bancoId!,
                       data: _mes,
                       limparIcone: _tinhaIcone,
+                      categoria: _categoria,
+                      limparCategoria: _categoria == null,
                     );
                   }
                   Navigator.of(context).pop();

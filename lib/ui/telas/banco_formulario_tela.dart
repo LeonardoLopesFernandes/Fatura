@@ -7,7 +7,6 @@ import 'package:provider/provider.dart';
 import '../../data/fatura_view_model.dart';
 import '../../data/catalogo_icones.dart';
 import '../../models/banco.dart';
-import '../../models/mes.dart';
 import '../../ui/tema.dart';
 import '../../ui/temas.dart';
 import '../../ui/componentes/campo.dart';
@@ -34,10 +33,12 @@ class _BancoFormularioState extends State<BancoFormulario> {
   final _fatura = TextEditingController();
   final _pix = TextEditingController();
   final _vencimento = TextEditingController();
+  final _fechamento = TextEditingController();
   final _focoNome = FocusNode();
   final _focoFatura = FocusNode();
   final _focoPix = FocusNode();
   final _focoVencimento = FocusNode();
+  final _focoFechamento = FocusNode();
   String? _iconeSelecionado;
   int _corSelecionada = 0;
   String? _imagemSelecionada;
@@ -62,6 +63,9 @@ class _BancoFormularioState extends State<BancoFormulario> {
     _pix.text = widget.bancoExistente?.chavePix ?? '';
     final dia = widget.bancoExistente?.diaVencimento;
     _vencimento.text = dia != null ? '$dia' : '';
+    final diaFechamento = widget.bancoExistente?.diaFechamento;
+    _fechamento.text =
+        diaFechamento != null ? '$diaFechamento' : '';
     _iconeSelecionado = widget.bancoExistente?.iconeChave;
     _corSelecionada = widget.bancoExistente?.cor ?? 0;
     _imagemSelecionada = widget.bancoExistente?.iconeArquivo;
@@ -84,10 +88,12 @@ class _BancoFormularioState extends State<BancoFormulario> {
     _fatura.dispose();
     _pix.dispose();
     _vencimento.dispose();
+    _fechamento.dispose();
     _focoNome.dispose();
     _focoFatura.dispose();
     _focoPix.dispose();
     _focoVencimento.dispose();
+    _focoFechamento.dispose();
     super.dispose();
   }
 
@@ -203,6 +209,7 @@ class _BancoFormularioState extends State<BancoFormulario> {
           caminhoImagem: _imagemSelecionada,
           chavePix: _pix.text,
           diaVencimento: int.tryParse(_vencimento.text.trim()),
+          diaFechamento: int.tryParse(_fechamento.text.trim()),
         );
         final v = valorDeEntradaBr(_fatura.text);
         if (v > 0) {
@@ -217,6 +224,7 @@ class _BancoFormularioState extends State<BancoFormulario> {
           caminhoImagem: _imagemSelecionada,
           chavePix: _pix.text,
           diaVencimento: int.tryParse(_vencimento.text.trim()),
+          diaFechamento: int.tryParse(_fechamento.text.trim()),
         );
       }
       widget.onVoltar();
@@ -395,20 +403,48 @@ class _BancoFormularioState extends State<BancoFormulario> {
                     focusNode: _focoPix,
                   ),
                   const SizedBox(height: 12),
-                  Campo(
-                    'Dia do vencimento',
-                    TextField(
-                      controller: _vencimento,
-                      focusNode: _focoVencimento,
-                      style: TextStyle(color: context.cores.texto, fontSize: 16),
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly
-                      ],
-                      decoration: campoCores(''),
-                    ),
-                    hint: 'Ex.: 10',
-                    focusNode: _focoVencimento,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Campo(
+                          'Dia do vencimento',
+                          TextField(
+                            controller: _vencimento,
+                            focusNode: _focoVencimento,
+                            style: TextStyle(
+                                color: context.cores.texto,
+                                fontSize: 16),
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly
+                            ],
+                            decoration: campoCores(''),
+                          ),
+                          hint: 'Ex.: 10',
+                          focusNode: _focoVencimento,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Campo(
+                          'Dia do fechamento',
+                          TextField(
+                            controller: _fechamento,
+                            focusNode: _focoFechamento,
+                            style: TextStyle(
+                                color: context.cores.texto,
+                                fontSize: 16),
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly
+                            ],
+                            decoration: campoCores(''),
+                          ),
+                          hint: 'Ex.: 3',
+                          focusNode: _focoFechamento,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   Text('Cor característica',

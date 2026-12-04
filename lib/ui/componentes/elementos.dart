@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../models/mes.dart';
 import '../../util/formatadores.dart';
-import '../../ui/tema.dart';
 import '../../ui/temas.dart';
+import '../../ui/componentes/seletor_mes.dart';
 
 class TituloSecao extends StatelessWidget {
   final String titulo;
@@ -71,7 +71,14 @@ class CabecalhoMes extends StatelessWidget {
   final Mes mes;
   final VoidCallback aoAnterior;
   final VoidCallback aoProximo;
-  const CabecalhoMes(this.mes, this.aoAnterior, this.aoProximo, {super.key});
+  final ValueChanged<Mes>? aoSelecionar;
+  const CabecalhoMes(
+    this.mes,
+    this.aoAnterior,
+    this.aoProximo, {
+    this.aoSelecionar,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -89,29 +96,57 @@ class CabecalhoMes extends StatelessWidget {
         children: [
           BotaoMes(Icons.chevron_left, aoAnterior),
           Expanded(
-            child: Column(
-              children: [
-                Text(
-                  eAtual ? 'MÊS ATUAL' : 'MÊS',
-                  style: TextStyle(
-                    color: eAtual ? corDestaque : context.cores.tituloSecao,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.5,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: aoSelecionar == null
+                  ? null
+                  : () async {
+                      final escolhido =
+                          await escolherMesDialog(context, mes);
+                      if (escolhido != null) aoSelecionar!(escolhido);
+                    },
+              child: Column(
+                children: [
+                  Text(
+                    eAtual ? 'MÊS ATUAL' : 'MÊS',
+                    style: TextStyle(
+                      color:
+                          eAtual ? corDestaque : context.cores.tituloSecao,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.5,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${DateTime.now().day.toString().padLeft(2, '0')} ${rotuloMesLongo(mes).toUpperCase()}',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: eAtual ? corDestaque : context.cores.texto,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.5,
+                  const SizedBox(height: 2),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        rotuloMesLongo(mes).toUpperCase(),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: eAtual
+                              ? corDestaque
+                              : context.cores.texto,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      if (aoSelecionar != null) ...[
+                        const SizedBox(width: 5),
+                        Icon(
+                          Icons.calendar_month,
+                          color: eAtual
+                              ? corDestaque
+                              : context.cores.textoSuave,
+                          size: 16,
+                        ),
+                      ],
+                    ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           BotaoMes(Icons.chevron_right, aoProximo),

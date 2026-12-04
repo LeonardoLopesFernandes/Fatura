@@ -12,6 +12,7 @@ class Compra {
   final String? iconeChave;
   final String? iconeArquivo;
   final String? origemFixaId;
+  final String? categoria;
 
   Compra({
     required this.id,
@@ -25,6 +26,7 @@ class Compra {
     this.iconeChave,
     this.iconeArquivo,
     this.origemFixaId,
+    this.categoria,
   }) : pagasPorMes = pagasPorMes ?? {};
 
   double get valorTotal => valorIndividual * quantidadeParcelas;
@@ -70,6 +72,7 @@ class Compra {
     String? iconeChave,
     String? iconeArquivo,
     String? origemFixaId,
+    String? categoria,
   }) =>
       Compra(
         id: id ?? this.id,
@@ -83,6 +86,7 @@ class Compra {
         iconeChave: iconeChave ?? this.iconeChave,
         iconeArquivo: iconeArquivo ?? this.iconeArquivo,
         origemFixaId: origemFixaId ?? this.origemFixaId,
+        categoria: categoria ?? this.categoria,
       );
 
   Map<String, dynamic> toJson() => {
@@ -99,6 +103,7 @@ class Compra {
         if (iconeChave != null) 'iconeChave': iconeChave,
         if (iconeArquivo != null) 'iconeArquivo': iconeArquivo,
         if (origemFixaId != null) 'origemFixaId': origemFixaId,
+        if (categoria != null) 'categoria': categoria,
       };
 
   factory Compra.fromJson(Map<String, dynamic> json) {
@@ -124,6 +129,7 @@ class Compra {
       iconeChave: json['iconeChave'],
       iconeArquivo: json['iconeArquivo'],
       origemFixaId: json['origemFixaId'],
+      categoria: json['categoria'],
     );
   }
 }

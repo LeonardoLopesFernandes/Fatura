@@ -2,10 +2,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../models/banco.dart';
 import '../../models/compra.dart';
+import '../../data/categorias.dart';
 import '../../data/icones_compra.dart';
 import '../../ui/tema.dart';
 import '../../ui/temas.dart';
-import '../../ui/componentes/banco_logo.dart';
 import '../../util/formatadores.dart';
 
 class CompraItem extends StatelessWidget {
@@ -105,7 +105,9 @@ class CompraItem extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    formatarMoeda(compra.valorTotal),
+                    '${Categorias.nomeDe(compra.categoria)} · ${formatarMoeda(compra.valorTotal)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: corTexto.withOpacity(0.9),
                       fontSize: 12.5,

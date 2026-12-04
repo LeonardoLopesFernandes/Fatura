@@ -9,13 +9,12 @@ import '../../models/banco.dart';
 import '../../models/compra.dart';
 import '../../models/grupo.dart';
 import '../../models/mes.dart';
-import '../../ui/tema.dart';
 import '../../ui/temas.dart';
 import '../../ui/componentes/banco_logo.dart';
 import '../../ui/componentes/compra_item.dart';
 import '../../ui/componentes/elementos.dart';
 import '../../ui/componentes/menu_compra.dart';
-import '../../ui/componentes/pix_sheet.dart';
+import '../../ui/componentes/cobranca_individual.dart';
 import '../../util/formatadores.dart';
 import '../../compartilhar/gerar_imagem.dart';
 import '../../compartilhar/gerar_pdf.dart';
@@ -78,8 +77,13 @@ class CompradorDetalheScreen extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            onPressed: () => cobrarTotalDevedor(
-                context, grupos: grupos, valorTotal: faturaRestante),
+            onPressed: () => mostrarCobrancaIndividual(
+              context,
+              nome: comprador.nome,
+              grupos: grupos,
+              valorTotal: faturaRestante,
+              mes: mes,
+            ),
             icon: const Icon(Icons.pix, color: Color(0xFF4DB6AC)),
           ),
           IconButton(
@@ -112,6 +116,7 @@ class CompradorDetalheScreen extends StatelessWidget {
                       mes,
                       () => vm.definirMesSelecionado(mes.maisMeses(-1)),
                       () => vm.definirMesSelecionado(mes.maisMeses(1)),
+                      aoSelecionar: vm.definirMesSelecionado,
                     ),
                     const SizedBox(height: 8),
                     Text('FATURA INDIVIDUAL',

@@ -1,11 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../models/comprador.dart';
-import '../../models/banco.dart';
-import '../../models/compra.dart';
-import '../../models/grupo.dart';
 import '../../data/fatura_view_model.dart';
-import '../../ui/tema.dart';
 import '../../ui/temas.dart';
 import '../../ui/componentes/elementos.dart';
 import '../../ui/componentes/campo.dart';
@@ -13,7 +8,8 @@ import '../../ui/componentes/compra_item.dart';
 import '../../ui/componentes/avatar_devedor.dart';
 import '../../ui/componentes/banco_logo.dart';
 import '../../ui/componentes/menu_compra.dart';
-import '../../ui/componentes/pix_sheet.dart';
+import '../../ui/componentes/cobranca_individual.dart';
+import '../../ui/componentes/opcoes_banco.dart';
 import '../../ui/componentes/carousel_bank_card.dart';
 import '../../util/formatadores.dart';
 
@@ -21,12 +17,14 @@ class ResumoScreen extends StatefulWidget {
   final void Function(String?) onAdicionarCompra;
   final void Function(String) onDetalharComprador;
   final void Function(String) onEditarFaturaBanco;
+  final void Function(String) onEditarBanco;
 
   const ResumoScreen({
     super.key,
     required this.onAdicionarCompra,
     required this.onDetalharComprador,
     required this.onEditarFaturaBanco,
+    required this.onEditarBanco,
   });
 
   @override
@@ -68,68 +66,96 @@ class _ResumoScreenState extends State<ResumoScreen> {
             mes,
             () => vm.definirMesSelecionado(mes.maisMeses(-1)),
             () => vm.definirMesSelecionado(mes.maisMeses(1)),
+            aoSelecionar: vm.definirMesSelecionado,
           ),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              const TituloSecao('Faturas no Cartão'),
-              const Spacer(),
-              Container(
-                decoration: BoxDecoration(
-                  color: context.cores.primaria,
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                      color: context.cores.primaria.withOpacity(0.35),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  context.cores.primaria,
+                  Color.lerp(
+                      context.cores.primaria, Colors.black, 0.55)!,
+                ],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: context.cores.primaria.withOpacity(0.3),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
+                  children: [
+                    Text(
+                      'FATURAS NO CARTÃO',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.2,
+                      ),
                     ),
+                    Spacer(),
+                    Icon(Icons.credit_card,
+                        color: Colors.white70, size: 18),
                   ],
                 ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                child: Text(
+                const SizedBox(height: 4),
+                Text(
                   formatarMoeda(totalFaturas),
-                  style: TextStyle(
-                    color: context.cores.texto,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              Text(
-                'Restante a receber',
-                style: TextStyle(
-                  color: context.cores.textoSuave,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const Spacer(),
-              Container(
-                decoration: BoxDecoration(
-                  color: context.cores.texto,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                child: Text(
-                  formatarMoeda(totalRestante),
-                  style: TextStyle(
-                    color: context.cores.perigo,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 10, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.14),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.savings_outlined,
+                          color: Colors.white70, size: 15),
+                      const SizedBox(width: 6),
+                      const Text(
+                        'Restante a receber',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        formatarMoeda(totalRestante),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           TextField(
             onChanged: (v) => setState(() => _busca = v),
             style: TextStyle(color: context.cores.texto, fontSize: 15),
@@ -165,7 +191,15 @@ class _ResumoScreenState extends State<ResumoScreen> {
                     saldo: saldo,
                     restante: restante,
                     faturaInformada: informada,
+                    status: vm.statusFatura(banco.id, mes),
                     onTap: () => widget.onEditarFaturaBanco(banco.id),
+                    onLongPress: () => mostrarOpcoesBanco(
+                      context,
+                      vm,
+                      banco,
+                      onEditarBanco: () =>
+                          widget.onEditarBanco(banco.id),
+                    ),
                   );
                 }).toList(),
               ),
@@ -185,7 +219,6 @@ class _ResumoScreenState extends State<ResumoScreen> {
               final comprasMes =
                   vm.comprasDoCompradorNoMes(comprador.id, mes);
               final grupos = vm.agruparPorBanco(comprasMes);
-              final expandido = _expandidos.contains(comprador.id);
               return Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Container(
@@ -200,8 +233,10 @@ class _ResumoScreenState extends State<ResumoScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       GestureDetector(
-                        onTap: () => widget.onAdicionarCompra(comprador.nome),
-                        onLongPress: () => widget.onDetalharComprador(comprador.id),
+                        onTap: () =>
+                            widget.onDetalharComprador(comprador.id),
+                        onLongPress: () =>
+                            widget.onAdicionarCompra(comprador.nome),
                         child: Row(
                           children: [
                             AvatarDevedor(
@@ -221,10 +256,12 @@ class _ResumoScreenState extends State<ResumoScreen> {
                               ),
                             ),
                             IconButton(
-                              onPressed: () => cobrarTotalDevedor(
+                              onPressed: () => mostrarCobrancaIndividual(
                                 context,
+                                nome: comprador.nome,
                                 grupos: grupos,
                                 valorTotal: faturaDoMes,
+                                mes: mes,
                               ),
                               padding: EdgeInsets.zero,
                               constraints: const BoxConstraints(),

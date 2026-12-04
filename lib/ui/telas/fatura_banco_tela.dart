@@ -3,10 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../data/fatura_view_model.dart';
 import '../../models/mes.dart';
-import '../../models/banco.dart';
-import '../../ui/tema.dart';
 import '../../ui/temas.dart';
-import '../../ui/componentes/banco_logo.dart';
 import '../../ui/componentes/campo.dart';
 import '../../util/formatadores.dart';
 import '../../util/currency_input_formatter.dart';
@@ -69,6 +66,8 @@ class _FaturaBancoScreenState extends State<FaturaBancoScreen> {
         : devedoresPendentes;
     final excedente =
         faturaAtual > 0 && diferenca < 0 ? -diferenca : 0.0;
+    final status = vm.statusFatura(widget.bancoId, widget.mes);
+    final paga = vm.faturaPagaNoMes(widget.bancoId, widget.mes);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -90,6 +89,67 @@ class _FaturaBancoScreenState extends State<FaturaBancoScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 14),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: context.cores.superficie.withOpacity(0.55),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                    color: context.cores.texto.withOpacity(0.08)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      _pill(context, status),
+                      const Spacer(),
+                      if (banco.diaFechamento != null)
+                        _infoData(context, 'Fecha',
+                            banco.diaFechamento!),
+                      if (banco.diaFechamento != null &&
+                          banco.diaVencimento != null)
+                        const SizedBox(width: 12),
+                      if (banco.diaVencimento != null)
+                        _infoData(
+                            context, 'Vence', banco.diaVencimento!),
+                    ],
+                  ),
+                  if (!paga) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      status == 'Fechada'
+                          ? 'Fatura fechada. Marque como paga quando o valor for quitado.'
+                          : 'Fatura aberta. O fechamento acontece no dia ${banco.diaFechamento ?? '—'}.',
+                      style: TextStyle(
+                          color: context.cores.textoSuave,
+                          fontSize: 11.5),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              title: Text('Fatura paga',
+                  style: TextStyle(
+                      color: context.cores.texto, fontSize: 14)),
+              subtitle: Text(
+                paga
+                    ? 'Pagamento registrado em ${rotuloMesLongo(widget.mes)}'
+                    : 'Marcar quando o valor for quitado',
+                style: TextStyle(
+                    color: context.cores.textoSuave, fontSize: 11.5),
+              ),
+              value: paga,
+              activeTrackColor: context.cores.sucesso,
+              activeThumbColor: Colors.white,
+              onChanged: (v) => vm.definirFaturaPagaNoMes(
+                  widget.bancoId, widget.mes, v),
+            ),
+            const SizedBox(height: 4),
             Campo(
               'Valor total da fatura (R\$)',
               TextField(
@@ -176,9 +236,101 @@ class _FaturaBancoScreenState extends State<FaturaBancoScreen> {
                         TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               ),
             ),
+            const SizedBox(height: 16),
+            Text('HISTÓRICO',
+                style: TextStyle(
+                  color: context.cores.tituloSecao,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.1,
+                )),
+            const SizedBox(height: 6),
+            ...List.generate(6, (i) {
+              final mesHistorico = widget.mes.maisMeses(-i);
+              final statusMes =
+                  vm.statusFatura(widget.bancoId, mesHistorico);
+              final valorMes = vm.faturaInformadaDoBancoNoMes(
+                  widget.bancoId, mesHistorico);
+              return Container(
+                margin: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 10, vertical: 7),
+                decoration: BoxDecoration(
+                  color: context.cores.superficie.withOpacity(0.4),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        rotuloMesLongo(mesHistorico),
+                        style: TextStyle(
+                          color: context.cores.texto,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      valorMes > 0
+                          ? formatarMoeda(valorMes)
+                          : '—',
+                      style: TextStyle(
+                        color: context.cores.textoMedio,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _pill(context, statusMes),
+                  ],
+                ),
+              );
+            }),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _pill(BuildContext context, String status) {
+    final cor = switch (status) {
+      'Paga' => context.cores.sucesso,
+      'Fechada' => context.cores.primaria,
+      _ => context.cores.azulClaro,
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: cor.withOpacity(0.18),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        status.toUpperCase(),
+        style: TextStyle(
+          color: cor,
+          fontSize: 9.5,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 0.4,
+        ),
+      ),
+    );
+  }
+
+  Widget _infoData(BuildContext context, String rotulo, int dia) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(rotulo,
+            style: TextStyle(
+                color: context.cores.textoSuave, fontSize: 10)),
+        const SizedBox(width: 3),
+        Text('dia $dia',
+            style: TextStyle(
+                color: context.cores.texto,
+                fontSize: 12,
+                fontWeight: FontWeight.bold)),
+      ],
     );
   }
 }

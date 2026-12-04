@@ -9,7 +9,10 @@ import '../../ui/tema.dart';
 import '../../ui/temas.dart';
 import '../../ui/componentes/banco_logo.dart';
 import '../../ui/componentes/campo.dart';
+import '../../ui/componentes/seletor_banco_dialog.dart';
+import '../../ui/componentes/seletor_categoria.dart';
 import '../../ui/componentes/seletor_icone_dialog.dart';
+import '../../ui/componentes/seletor_mes.dart';
 import '../../util/formatadores.dart';
 import '../../util/currency_input_formatter.dart';
 import '../../util/imagem_helper.dart';
@@ -42,6 +45,7 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
   String? _bancoId;
   String? _iconeChave;
   String? _iconeArquivo;
+  String? _categoria;
   bool _iconeManual = false;
 
   Future<void> _escolherImagemIcone() async {
@@ -86,7 +90,6 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
   @override
   Widget build(BuildContext context) {
     final vm = Provider.of<FaturaViewModel>(context);
-    final meses = ultimosMeses(24, _mes);
 
     if (_bancoId == null && vm.bancos.isNotEmpty) {
       _bancoId = vm.bancos.last.id;
@@ -114,11 +117,26 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Campo(
+                    'Nome do devedor',
+                    TextField(
+                      controller: _devedor,
+                      focusNode: _focoDevedor,
+                      style: TextStyle(
+                          color: context.cores.texto, fontSize: 16),
+                      textCapitalization: TextCapitalization.words,
+                      decoration: campoCores(''),
+                    ),
+                    hint: 'Quem pagou esta compra',
+                    focusNode: _focoDevedor,
+                  ),
+                  const SizedBox(height: 10),
+                  Campo(
                     'Descrição',
                     TextField(
                       controller: _descricao,
                       focusNode: _focoDescricao,
-                      style: TextStyle(color: context.cores.texto, fontSize: 16),
+                      style: TextStyle(
+                          color: context.cores.texto, fontSize: 16),
                       keyboardType: TextInputType.text,
                       textCapitalization: TextCapitalization.sentences,
                       decoration: campoCores(''),
@@ -135,16 +153,12 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                   ),
                   const SizedBox(height: 10),
                   Campo(
-                    'Nome do devedor',
-                    TextField(
-                      controller: _devedor,
-                      focusNode: _focoDevedor,
-                      style: TextStyle(color: context.cores.texto, fontSize: 16),
-                      textCapitalization: TextCapitalization.words,
-                      decoration: campoCores(''),
+                    'Categoria',
+                    SeletorCategoria(
+                      selecionada: _categoria,
+                      onChanged: (categoria) =>
+                          setState(() => _categoria = categoria),
                     ),
-                    hint: 'Quem pagou esta compra',
-                    focusNode: _focoDevedor,
                   ),
                   const SizedBox(height: 10),
                   Row(
@@ -218,12 +232,15 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                     vm.bancos.isEmpty
                         ? Text('Cadastre um banco primeiro.',
                             style: TextStyle(color: context.cores.textoSuave, fontSize: 13))
-                        : SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              spacing: 8,
-                              children: [
-                                ...vm.bancos.map((banco) {
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  spacing: 8,
+                                  children: [
+                                    ...vm.bancos.map((banco) {
                                   final selecionado = banco.id == _bancoId;
                                   return GestureDetector(
                                     onTap: () =>
@@ -302,6 +319,27 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                               ],
                             ),
                           ),
+                          TextButton.icon(
+                            onPressed: () async {
+                              final id = await mostrarSeletorBanco(
+                                context,
+                                bancos: vm.bancos,
+                                atual: _bancoId,
+                              );
+                              if (id != null) {
+                                setState(() => _bancoId = id);
+                              }
+                            },
+                            icon: Icon(Icons.grid_view,
+                                color: context.cores.azulClaro,
+                                size: 16),
+                            label: Text('Ver todos em grade',
+                                style: TextStyle(
+                                    color: context.cores.azulClaro,
+                                    fontSize: 13)),
+                          ),
+                        ],
+                      ),
                   ),
                   const SizedBox(height: 10),
                   Campo(
@@ -436,21 +474,9 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Campo(
-                    'Mês de referência',
-                    DropdownButtonFormField<Mes>(
-                      value: _mes,
-                      items: meses.map((m) {
-                        return DropdownMenuItem(
-                          value: m,
-                          child: Text(rotuloMesLongo(m),
-                              style: TextStyle(color: context.cores.texto)),
-                        );
-                      }).toList(),
-                      onChanged: (m) => setState(() => _mes = m!),
-                      dropdownColor: context.cores.superficieElevada,
-                      decoration: campoCores(''),
-                    ),
+                  CampoMes(
+                    valor: _mes,
+                    onChanged: (m) => setState(() => _mes = m),
                   ),
                   const SizedBox(height: 14),
                   SizedBox(
@@ -470,7 +496,7 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                                     (!_fixa && p < 1) ||
                                     _bancoId == null) {
                                   setState(() => _aviso =
-                                      'Preencha descrição, nome do devedor, valor e parcelas.');
+                                      'Preencha nome do devedor, descrição, valor e parcelas.');
                                   return;
                                 }
                               final comprador = vm.obterOuCriarComprador(
@@ -484,6 +510,7 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                                 data: _mes,
                                 iconeChave: _iconeChave,
                                 iconeArquivo: _iconeArquivo,
+                                categoria: _categoria,
                                 fixaMensal: _fixa,
                               );
                               if (_devedor.text.trim().toLowerCase() !=
