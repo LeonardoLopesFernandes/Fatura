@@ -88,6 +88,19 @@ class _SeletorMesDialogState extends State<_SeletorMesDialog> {
     setState(() => _visivel = _visivel.maisMeses(meses));
   }
 
+  Future<void> _abrirSeletorMes() async {
+    final escolhido = await showDialog<Mes>(
+      context: context,
+      builder: (_) => _SeletorMesDoAnoDialog(
+        anoInicial: _visivel.ano,
+        mesInicial: _visivel.mes,
+      ),
+    );
+    if (escolhido != null && mounted) {
+      setState(() => _visivel = escolhido);
+    }
+  }
+
   Widget _botaoNavegacao(IconData icone, int meses) {
     return IconButton(
       visualDensity: VisualDensity.compact,
@@ -121,25 +134,43 @@ class _SeletorMesDialogState extends State<_SeletorMesDialog> {
                 _botaoNavegacao(Icons.keyboard_double_arrow_left, -12),
                 _botaoNavegacao(Icons.chevron_left, -1),
                 Expanded(
-                  child: Column(
-                    children: [
-                      Text(
-                        nomeMes(_visivel.mes).toUpperCase(),
-                        style: TextStyle(
-                          color: context.cores.texto,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                        ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: _abrirSeletorMes,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Column(
+                        children: [
+                          Text(
+                            nomeMes(_visivel.mes).toUpperCase(),
+                            style: TextStyle(
+                              color: context.cores.texto,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                '${_visivel.ano}',
+                                style: TextStyle(
+                                  color: context.cores.textoSuave,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(width: 3),
+                              Icon(
+                                Icons.arrow_drop_down,
+                                color: context.cores.textoSuave,
+                                size: 16,
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                      Text(
-                        '${_visivel.ano}',
-                        style: TextStyle(
-                          color: context.cores.textoSuave,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
                 _botaoNavegacao(Icons.chevron_right, 1),
@@ -228,6 +259,136 @@ class _SeletorMesDialogState extends State<_SeletorMesDialog> {
           onPressed: () => Navigator.of(context).pop(_visivel),
           child: Text('Selecionar',
               style: TextStyle(color: context.cores.azulClaro)),
+        ),
+      ],
+    );
+  }
+}
+
+class _SeletorMesDoAnoDialog extends StatefulWidget {
+  final int anoInicial;
+  final int mesInicial;
+
+  const _SeletorMesDoAnoDialog({
+    required this.anoInicial,
+    required this.mesInicial,
+  });
+
+  @override
+  State<_SeletorMesDoAnoDialog> createState() =>
+      _SeletorMesDoAnoDialogState();
+}
+
+class _SeletorMesDoAnoDialogState extends State<_SeletorMesDoAnoDialog> {
+  late int _ano;
+
+  @override
+  void initState() {
+    super.initState();
+    _ano = widget.anoInicial;
+  }
+
+  void _mudarAno(int delta) {
+    setState(() => _ano += delta);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: context.cores.superficie,
+      title: Text('Selecione o mês',
+          style: TextStyle(color: context.cores.texto)),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => _mudarAno(-1),
+                  icon: Icon(Icons.chevron_left,
+                      color: context.cores.textoSuave),
+                ),
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      '$_ano',
+                      style: TextStyle(
+                        color: context.cores.texto,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => _mudarAno(1),
+                  icon: Icon(Icons.chevron_right,
+                      color: context.cores.textoSuave),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate:
+                  const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                mainAxisSpacing: 6,
+                crossAxisSpacing: 6,
+                childAspectRatio: 2.1,
+              ),
+              itemCount: 12,
+              itemBuilder: (_, i) {
+                final mes = i + 1;
+                final selecionado =
+                    mes == widget.mesInicial && _ano == widget.anoInicial;
+                return GestureDetector(
+                  onTap: () =>
+                      Navigator.of(context).pop(Mes(_ano, mes)),
+                  child: Container(
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: selecionado
+                          ? context.cores.primaria
+                          : context.cores.superficieElevada,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: selecionado
+                            ? context.cores.texto
+                            : context.cores.texto.withOpacity(0.1),
+                        width: selecionado ? 1.5 : 1,
+                      ),
+                    ),
+                    child: Text(
+                      nomeMes(mes),
+                      style: TextStyle(
+                        color: selecionado
+                            ? contrastePara(
+                                context.cores.primaria.toARGB32())
+                            : context.cores.texto,
+                        fontSize: 12,
+                        fontWeight: selecionado
+                            ? FontWeight.bold
+                            : FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text('Cancelar',
+              style: TextStyle(color: context.cores.textoSuave)),
         ),
       ],
     );
