@@ -99,13 +99,17 @@ class _EditarCompraDialogState extends State<EditarCompraDialog> {
 
     return AlertDialog(
       backgroundColor: context.cores.superficie,
+      insetPadding:
+          const EdgeInsets.symmetric(horizontal: 10, vertical: 24),
       title: Text('Editar compra',
           style: TextStyle(color: context.cores.texto)),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      content: SizedBox(
+        width: double.maxFinite,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             Campo(
               'Descrição',
               TextField(
@@ -392,7 +396,8 @@ class _EditarCompraDialogState extends State<EditarCompraDialog> {
               valor: _mes,
               onChanged: (m) => setState(() => _mes = m),
             ),
-          ],
+            ],
+          ),
         ),
       ),
       actions: [
