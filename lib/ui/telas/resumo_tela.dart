@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../data/fatura_view_model.dart';
+import '../../models/comprador.dart';
+import '../../models/mes.dart';
 import '../../ui/temas.dart';
 import '../../ui/componentes/elementos.dart';
 import '../../ui/componentes/campo.dart';
@@ -64,9 +66,9 @@ class _ResumoScreenState extends State<ResumoScreen> {
         children: [
           CabecalhoMes(
             mes,
-            () => vm.definirMesSelecionado(mes.maisMeses(-1)),
-            () => vm.definirMesSelecionado(mes.maisMeses(1)),
-            aoSelecionar: vm.definirMesSelecionado,
+            () => _mudarMes(vm, mes.maisMeses(-1)),
+            () => _mudarMes(vm, mes.maisMeses(1)),
+            aoSelecionar: (m) => _mudarMes(vm, m),
           ),
           const SizedBox(height: 8),
           Container(
@@ -124,18 +126,32 @@ class _ResumoScreenState extends State<ResumoScreen> {
                   padding: const EdgeInsets.symmetric(
                       horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.14),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        context.cores.perigoClaro,
+                        context.cores.perigo,
+                      ],
+                    ),
                     borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: context.cores.perigo.withOpacity(0.35),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
                   ),
                   child: Row(
                     children: [
                       const Icon(Icons.savings_outlined,
-                          color: Colors.white70, size: 15),
+                          color: Colors.white, size: 15),
                       const SizedBox(width: 6),
                       const Text(
                         'Restante a receber',
                         style: TextStyle(
-                          color: Colors.white70,
+                          color: Colors.white,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
@@ -219,6 +235,9 @@ class _ResumoScreenState extends State<ResumoScreen> {
               final comprasMes =
                   vm.comprasDoCompradorNoMes(comprador.id, mes);
               final grupos = vm.agruparPorBanco(comprasMes);
+              final selecionando = _selecao.containsKey(comprador.id);
+              final marcados = _selecao[comprador.id] ?? <String>{};
+              final todosIds = comprasMes.map((c) => c.id).toSet();
               return Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Container(
@@ -271,7 +290,35 @@ class _ResumoScreenState extends State<ResumoScreen> {
                                 size: 20,
                               ),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: 2),
+                            IconButton(
+                              onPressed: () {
+                                setState(() {
+                                  if (selecionando) {
+                                    _selecao.remove(comprador.id);
+                                  } else {
+                                    _selecao[comprador.id] = <String>{};
+                                    for (final grupo in grupos) {
+                                      _expandidos.add(
+                                          '${comprador.id}_${grupo.banco.id}');
+                                    }
+                                  }
+                                });
+                              },
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                              tooltip: 'Selecionar compras',
+                              icon: Icon(
+                                selecionando
+                                    ? Icons.check_box
+                                    : Icons.check_box_outline_blank,
+                                color: selecionando
+                                    ? context.cores.primaria
+                                    : context.cores.textoSuave,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
                             Container(
                               decoration: BoxDecoration(
                                 color: context.cores.sucesso,
@@ -291,7 +338,10 @@ class _ResumoScreenState extends State<ResumoScreen> {
                           ],
                         ),
                       ),
-          const SizedBox(height: 6),
+                      const SizedBox(height: 6),
+                      if (selecionando)
+                        _barraSelecao(
+                            context, vm, comprador, todosIds, marcados),
                       if (grupos.isNotEmpty)
                         ...grupos.map((grupo) {
                           final qtd = grupo.compras.length;
@@ -306,10 +356,10 @@ class _ResumoScreenState extends State<ResumoScreen> {
                                   '${comprador.id}_${grupo.banco.id}');
                           final chaveGrupo =
                               '${comprador.id}_${grupo.banco.id}';
-                          final selecionando =
-                              _selecao.containsKey(chaveGrupo);
-                          final marcados =
-                              _selecao[chaveGrupo] ?? <String>{};
+                          final grupoTodoMarcado = selecionando &&
+                              grupo.compras.isNotEmpty &&
+                              grupo.compras
+                                  .every((c) => marcados.contains(c.id));
                           return Container(
                             width: double.infinity,
                             margin: const EdgeInsets.only(bottom: 4),
@@ -373,24 +423,37 @@ class _ResumoScreenState extends State<ResumoScreen> {
                                         IconButton(
                                           onPressed: () {
                                             setState(() {
-                                              if (selecionando) {
-                                                _selecao.remove(chaveGrupo);
+                                              final ids = grupo.compras
+                                                  .map((c) => c.id)
+                                                  .toSet();
+                                              if (!selecionando) {
+                                                _selecao[comprador.id] =
+                                                    ids;
+                                                _expandidos
+                                                    .add(chaveGrupo);
+                                                return;
+                                              }
+                                              final conjunto =
+                                                  _selecao[comprador.id]!;
+                                              if (grupoTodoMarcado) {
+                                                conjunto.removeAll(ids);
                                               } else {
-                                                _selecao[chaveGrupo] =
-                                                    <String>{};
-                                                _expandidos.add(chaveGrupo);
+                                                conjunto.addAll(ids);
+                                                _expandidos
+                                                    .add(chaveGrupo);
                                               }
                                             });
                                           },
                                           padding: EdgeInsets.zero,
                                           constraints:
                                               const BoxConstraints(),
+                                          tooltip: 'Selecionar banco',
                                           icon: Icon(
-                                            selecionando
+                                            grupoTodoMarcado
                                                 ? Icons.check_box
                                                 : Icons
                                                     .check_box_outline_blank,
-                                            color: selecionando
+                                            color: grupoTodoMarcado
                                                 ? context.cores.sucesso
                                                 : context.cores.textoSuave,
                                             size: 18,
@@ -482,10 +545,10 @@ class _ResumoScreenState extends State<ResumoScreen> {
                                                   onChanged: (v) {
                                                     setState(() {
                                                       if (v == true) {
-                                                        _selecao[chaveGrupo]!
+                                                        _selecao[comprador.id]!
                                                             .add(compra.id);
                                                       } else {
-                                                        _selecao[chaveGrupo]!
+                                                        _selecao[comprador.id]!
                                                             .remove(compra.id);
                                                       }
                                                     });
@@ -496,45 +559,6 @@ class _ResumoScreenState extends State<ResumoScreen> {
                                             ),
                                           );
                                         }).toList(),
-                                        if (selecionando &&
-                                            marcados.isNotEmpty)
-                                          Padding(
-                                            padding:
-                                                const EdgeInsets.only(top: 2),
-                                            child: Row(
-                                              children: [
-                                                Text(
-                                                  '${marcados.length} selecionada(s)',
-                                                  style: TextStyle(
-                                                    color: context.cores.textoSuave,
-                                                    fontSize: 11,
-                                                  ),
-                                                ),
-                                                const Spacer(),
-                                                TextButton(
-                                                  onPressed: () {
-                                                    vm.marcarPagas(
-                                                        marcados, mes, true);
-                                                    setState(() => _selecao
-                                                        .remove(chaveGrupo));
-                                                  },
-                                                  child: Text(
-                                                      'Marcar pagas',
-                                                      style: TextStyle(
-                                                          color:
-                                                              context.cores.azulClaro)),
-                                                ),
-                                                TextButton(
-                                                  onPressed: () => setState(
-                                                      () => _selecao.remove(
-                                                          chaveGrupo)),
-                                                  child: Text('Limpar',
-                                                      style: TextStyle(
-                                                          color: context.cores.textoSuave)),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
                                       ],
                                     ),
                                   ),
@@ -556,6 +580,156 @@ class _ResumoScreenState extends State<ResumoScreen> {
               );
             }).toList(),
         ],
+      ),
+    );
+  }
+
+  void _mudarMes(FaturaViewModel vm, Mes mes) {
+    if (_selecao.isNotEmpty) {
+      setState(() => _selecao.clear());
+    }
+    vm.definirMesSelecionado(mes);
+  }
+
+  Widget _barraSelecao(
+    BuildContext context,
+    FaturaViewModel vm,
+    Comprador comprador,
+    Set<String> todosIds,
+    Set<String> marcados,
+  ) {
+    final todosSelecionados =
+        todosIds.isNotEmpty && marcados.length == todosIds.length;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: context.cores.superficieElevada,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+            color: context.cores.primaria.withOpacity(0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                '${marcados.length} selecionada(s)',
+                style: TextStyle(
+                  color: context.cores.texto,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const Spacer(),
+              TextButton(
+                onPressed: () {
+                  setState(() {
+                    if (todosSelecionados) {
+                      _selecao[comprador.id] = <String>{};
+                    } else {
+                      _selecao[comprador.id] =
+                          Set<String>.from(todosIds);
+                    }
+                  });
+                },
+                child: Text(
+                  todosSelecionados
+                      ? 'Limpar seleção'
+                      : 'Selecionar tudo',
+                  style: TextStyle(color: context.cores.azulClaro),
+                ),
+              ),
+            ],
+          ),
+          Wrap(
+            spacing: 4,
+            children: [
+              TextButton.icon(
+                onPressed: marcados.isEmpty
+                    ? null
+                    : () {
+                        vm.marcarPagas(
+                            marcados, vm.mesSelecionado, true);
+                        final qtd = marcados.length;
+                        setState(
+                            () => _selecao.remove(comprador.id));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                                '$qtd compra(s) marcada(s) como paga(s).'),
+                          ),
+                        );
+                      },
+                icon: const Icon(Icons.check_circle_outline,
+                    size: 18),
+                label: const Text('Marcar pagas'),
+                style: TextButton.styleFrom(
+                    foregroundColor: context.cores.sucesso),
+              ),
+              TextButton.icon(
+                onPressed: marcados.isEmpty
+                    ? null
+                    : () => _excluirSelecionadas(
+                        context, vm, comprador, marcados),
+                icon: const Icon(Icons.delete_outline, size: 18),
+                label: const Text('Excluir'),
+                style: TextButton.styleFrom(
+                    foregroundColor: context.cores.perigoClaro),
+              ),
+              TextButton(
+                onPressed: () =>
+                    setState(() => _selecao.remove(comprador.id)),
+                child: Text('Cancelar',
+                    style: TextStyle(
+                        color: context.cores.textoSuave)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _excluirSelecionadas(
+    BuildContext context,
+    FaturaViewModel vm,
+    Comprador comprador,
+    Set<String> ids,
+  ) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.cores.superficie,
+        title: Text('Excluir compras?',
+            style: TextStyle(color: context.cores.texto)),
+        content: Text(
+          '${ids.length} compra(s) selecionada(s) serão excluídas de todos os meses. Esta ação não pode ser desfeita.',
+          style: TextStyle(
+              color: context.cores.texto.withOpacity(0.7)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text('Cancelar',
+                style: TextStyle(color: context.cores.textoSuave)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text('Excluir',
+                style: TextStyle(color: context.cores.perigoClaro)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    vm.removerCompras(ids);
+    setState(() => _selecao.remove(comprador.id));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${ids.length} compra(s) excluída(s).'),
       ),
     );
   }

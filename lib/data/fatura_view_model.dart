@@ -643,6 +643,12 @@ class FaturaViewModel extends ChangeNotifier {
     _alterado();
   }
 
+  void removerCompras(Iterable<String> ids) {
+    final conjunto = ids.toSet();
+    _compras.removeWhere((c) => conjunto.contains(c.id));
+    _alterado();
+  }
+
   void editarCompra(
     String id, {
     String? descricao,

@@ -31,6 +31,7 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+          cache: 'gradle'
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -50,7 +51,19 @@ jobs:
             > android/key.properties
 
       - name: Build release APK (arm64-v8a, split-per-abi)
-        run: flutter build apk --release --target-platform android-arm64 --split-per-abi
+        run: |
+          for tentativa in 1 2 3 4; do
+            echo "Tentativa $tentativa de 4..."
+            if flutter build apk --release --target-platform android-arm64 --split-per-abi; then
+              exit 0
+            fi
+            if [ "$tentativa" -lt 4 ]; then
+              espera=$((tentativa * 45))
+              echo "Build falhou; aguardando ${espera}s antes de tentar novamente..."
+              sleep "$espera"
+            fi
+          done
+          exit 1
 
       - name: Prepare artifact
         run: mv build/app/outputs/flutter-apk/app-arm64-v8a-release.apk fatura-arm64-v8a-release.apk
