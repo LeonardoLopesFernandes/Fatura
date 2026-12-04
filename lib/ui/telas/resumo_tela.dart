@@ -126,18 +126,18 @@ class _ResumoScreenState extends State<ResumoScreen> {
                   padding: const EdgeInsets.symmetric(
                       horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
+                    gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        context.cores.perigoClaro,
-                        context.cores.perigo,
+                        Color(0xFFFF5252),
+                        Color(0xFFD32F2F),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                        color: context.cores.perigo.withOpacity(0.35),
+                        color: const Color(0xFFD32F2F).withOpacity(0.35),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
