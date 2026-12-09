@@ -14,6 +14,17 @@ val keyProps: Map<String, String> = if (keyFile.exists()) {
     }.toMap()
 } else emptyMap()
 
+val permitirAssinaturaDebug =
+    (project.findProperty("allowDebugSigning") as String?)?.toBoolean() ?: false
+val buildDeRelease = gradle.startParameter.taskNames.any {
+    it.contains("release", ignoreCase = true)
+}
+if (buildDeRelease && keyProps.isEmpty() && !permitirAssinaturaDebug) {
+    throw GradleException(
+        "key.properties não encontrado: configure a assinatura de release ou use -PallowDebugSigning=true para builds locais."
+    )
+}
+
 android {
     namespace = "fatura.io.fatura"
     compileSdk = flutter.compileSdkVersion

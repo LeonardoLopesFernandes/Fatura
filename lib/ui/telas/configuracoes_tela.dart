@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import '../../data/fatura_view_model.dart';
 import '../../ui/tema.dart';
@@ -7,8 +8,6 @@ import '../../util/backup.dart';
 import '../../util/formatadores.dart';
 import '../../util/notificacoes.dart';
 import 'open_finance_tela.dart';
-
-const String kVersaoApp = '1.0.54';
 
 class ConfiguracoesScreen extends StatelessWidget {
   const ConfiguracoesScreen({super.key});
@@ -309,10 +308,7 @@ class ConfiguracoesScreen extends StatelessWidget {
               style: TextStyle(color: context.cores.textoSuave),
             ),
             const SizedBox(height: 8),
-            Text(
-              'Versão: $kVersaoApp',
-              style: TextStyle(color: context.cores.texto),
-            ),
+            const _TextoVersao(),
             const SizedBox(height: 4),
             Text(
               'Desenvolvedor: Leonardo Lopes',
@@ -388,6 +384,40 @@ class _Item extends StatelessWidget {
         trailing: Icon(Icons.chevron_right, color: context.cores.textoSuave),
         onTap: onTap,
       ),
+    );
+  }
+}
+
+class _TextoVersao extends StatefulWidget {
+  const _TextoVersao();
+
+  @override
+  State<_TextoVersao> createState() => _TextoVersaoState();
+}
+
+class _TextoVersaoState extends State<_TextoVersao> {
+  late final Future<String> _versao = _carregar();
+
+  Future<String> _carregar() async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      return info.version;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<String>(
+      future: _versao,
+      builder: (context, snapshot) {
+        final versao = snapshot.data;
+        return Text(
+          versao == null || versao.isEmpty ? 'Versão: —' : 'Versão: $versao',
+          style: TextStyle(color: context.cores.texto),
+        );
+      },
     );
   }
 }
