@@ -27,32 +27,41 @@ class BancosScreen extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding:
-              const EdgeInsets.only(left: 12, right: 12, top: 4, bottom: 6),
+          padding: const EdgeInsets.only(
+            left: 12,
+            right: 12,
+            top: 4,
+            bottom: 6,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   Expanded(
-                    child: Text('Bancos',
-                        style: TextStyle(
-                            color: context.cores.texto,
-                            fontSize: 28,
-                            fontWeight: FontWeight.w800)),
+                    child: Text(
+                      'Bancos',
+                      style: TextStyle(
+                        color: context.cores.texto,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
                   _menuVisualizacao(context, vm),
                   IconButton(
                     onPressed: onConfiguracoes,
-                    icon: Icon(Icons.settings,
-                        color: context.cores.textoSuave),
+                    icon: Icon(Icons.settings, color: context.cores.textoSuave),
                   ),
                 ],
               ),
               const SizedBox(height: 4),
               Text(
                 'Cada banco possui cor e ícone exclusivos, sem repetições.',
-                style: TextStyle(color: context.cores.texto.withOpacity(0.6), fontSize: 14),
+                style: TextStyle(
+                  color: context.cores.texto.withValues(alpha: 0.6),
+                  fontSize: 14,
+                ),
               ),
             ],
           ),
@@ -64,13 +73,14 @@ class BancosScreen extends StatelessWidget {
                     'Nenhum banco cadastrado.\nAdicione um novo banco.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                        color: context.cores.texto.withOpacity(0.54),
-                        fontSize: 14),
+                      color: context.cores.texto.withValues(alpha: 0.54),
+                      fontSize: 14,
+                    ),
                   ),
                 )
               : vm.modoBancos.ehGrade
-                  ? _grade(context, vm)
-                  : _lista(context, vm),
+              ? _grade(context, vm)
+              : _lista(context, vm),
         ),
         Padding(
           padding: const EdgeInsets.all(12),
@@ -78,7 +88,8 @@ class BancosScreen extends StatelessWidget {
             width: double.infinity,
             height: 70,
             child: ElevatedButton(
-              onPressed: (vm.iconesDisponiveis.isNotEmpty &&
+              onPressed:
+                  (vm.iconesDisponiveis.isNotEmpty &&
                       vm.coresDisponiveis.isNotEmpty)
                   ? onNovoBanco
                   : null,
@@ -88,16 +99,18 @@ class BancosScreen extends StatelessWidget {
                 disabledForegroundColor: context.cores.textoSuave,
                 disabledBackgroundColor: context.cores.superficieElevada,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20)),
+                  borderRadius: BorderRadius.circular(20),
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.add),
                   SizedBox(width: 8),
-                  Text('Novo Banco',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  Text(
+                    'Novo Banco',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
                 ],
               ),
             ),
@@ -111,8 +124,7 @@ class BancosScreen extends StatelessWidget {
     return PopupMenuButton<ModoVisualizacao>(
       tooltip: 'Visualização',
       color: context.cores.superficieElevada,
-      icon:
-          Icon(vm.modoBancos.icone, color: context.cores.textoSuave),
+      icon: Icon(vm.modoBancos.icone, color: context.cores.textoSuave),
       onSelected: vm.definirModoBancos,
       itemBuilder: (_) => ModoVisualizacao.values.map((modo) {
         final ativo = modo == vm.modoBancos;
@@ -131,13 +143,11 @@ class BancosScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   modo.rotulo,
-                  style: TextStyle(
-                      color: context.cores.texto, fontSize: 13),
+                  style: TextStyle(color: context.cores.texto, fontSize: 13),
                 ),
               ),
               if (ativo)
-                Icon(Icons.check,
-                    size: 16, color: context.cores.primaria),
+                Icon(Icons.check, size: 16, color: context.cores.primaria),
             ],
           ),
         );
@@ -147,24 +157,22 @@ class BancosScreen extends StatelessWidget {
 
   Widget _lista(BuildContext context, FaturaViewModel vm) {
     return ListView.separated(
-      padding:
-          const EdgeInsets.only(left: 12, right: 12, top: 4, bottom: 12),
+      padding: const EdgeInsets.only(left: 12, right: 12, top: 4, bottom: 12),
       itemCount: vm.bancos.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) =>
           _itemLista(context, vm, vm.bancos[index]),
     );
   }
 
-  Widget _itemLista(
-      BuildContext context, FaturaViewModel vm, Banco banco) {
+  Widget _itemLista(BuildContext context, FaturaViewModel vm, Banco banco) {
     final status = vm.statusFatura(banco.id, vm.mesSelecionado);
     return Dismissible(
       key: Key(banco.id),
       direction: DismissDirection.startToEnd,
       background: Container(
         decoration: BoxDecoration(
-          color: context.cores.perigoClaro.withOpacity(0.18),
+          color: context.cores.perigoClaro.withValues(alpha: 0.18),
           borderRadius: BorderRadius.circular(20),
         ),
         padding: const EdgeInsets.only(left: 18),
@@ -173,8 +181,7 @@ class BancosScreen extends StatelessWidget {
           children: [
             Icon(Icons.delete_outline, color: context.cores.texto),
             const SizedBox(width: 6),
-            Text('Remover',
-                style: TextStyle(color: context.cores.texto)),
+            Text('Remover', style: TextStyle(color: context.cores.texto)),
           ],
         ),
       ),
@@ -213,8 +220,7 @@ class BancosScreen extends StatelessWidget {
         ? 1.45
         : (modo == ModoVisualizacao.gradeImagem ? 0.9 : 0.95);
     return GridView.builder(
-      padding:
-          const EdgeInsets.only(left: 12, right: 12, top: 4, bottom: 12),
+      padding: const EdgeInsets.only(left: 12, right: 12, top: 4, bottom: 12),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         mainAxisSpacing: 8,
@@ -231,7 +237,7 @@ class BancosScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: cor.withOpacity(0.18),
+        color: cor.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
@@ -246,12 +252,10 @@ class BancosScreen extends StatelessWidget {
     );
   }
 
-  Widget _cardGrade(
-      BuildContext context, FaturaViewModel vm, Banco banco) {
+  Widget _cardGrade(BuildContext context, FaturaViewModel vm, Banco banco) {
     final modo = vm.modoBancos;
     final corTexto = contrastePara(banco.cor);
-    final fundo =
-        Color.lerp(Color(banco.cor), Colors.black, 0.18)!;
+    final fundo = Color.lerp(Color(banco.cor), Colors.black, 0.18)!;
     final status = vm.statusFatura(banco.id, vm.mesSelecionado);
     final fatura = formatarMoeda(vm.faturaDoBanco(banco.id));
 
@@ -259,9 +263,7 @@ class BancosScreen extends StatelessWidget {
     if (!modo.mostrarDetalhes) {
       conteudo = [
         Expanded(
-          child: Center(
-            child: BancoLogo(banco: banco, tamanho: 64, raio: 16),
-          ),
+          child: Center(child: BancoLogo(banco: banco, tamanho: 64, raio: 16)),
         ),
         const SizedBox(height: 6),
         Text(
@@ -353,7 +355,7 @@ class BancosScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.22),
+              color: Colors.black.withValues(alpha: 0.22),
               blurRadius: 8,
               offset: const Offset(0, 3),
             ),
@@ -368,31 +370,36 @@ class BancosScreen extends StatelessWidget {
     );
   }
 
-  void _mostrarRemover(
-      BuildContext context, FaturaViewModel vm, Banco banco) {
+  void _mostrarRemover(BuildContext context, FaturaViewModel vm, Banco banco) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.cores.superficie,
-        title: Text('Excluir banco?',
-            style: TextStyle(color: context.cores.texto)),
+        title: Text(
+          'Excluir banco?',
+          style: TextStyle(color: context.cores.texto),
+        ),
         content: Text(
           'O banco ${banco.nome} será removido. As compras e faturas vinculadas a ele também serão apagadas. Os devedores serão mantidos.',
-          style: TextStyle(color: context.cores.texto.withOpacity(0.7)),
+          style: TextStyle(color: context.cores.texto.withValues(alpha: 0.7)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('Cancelar',
-                style: TextStyle(color: context.cores.textoSuave)),
+            child: Text(
+              'Cancelar',
+              style: TextStyle(color: context.cores.textoSuave),
+            ),
           ),
           TextButton(
             onPressed: () {
               vm.removerBanco(banco.id);
               Navigator.of(ctx).pop();
             },
-            child: Text('Excluir',
-                style: TextStyle(color: context.cores.perigoClaro)),
+            child: Text(
+              'Excluir',
+              style: TextStyle(color: context.cores.perigoClaro),
+            ),
           ),
         ],
       ),
@@ -437,9 +444,11 @@ class BancoListCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 7, vertical: 2),
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
-                    color: corTexto.withOpacity(0.16),
+                    color: corTexto.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(

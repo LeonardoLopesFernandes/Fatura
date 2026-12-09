@@ -53,7 +53,7 @@ class CompraItem extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: context.cores.texto.withOpacity(0.15),
+                color: context.cores.texto.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: ClipRRect(
@@ -64,22 +64,20 @@ class CompraItem extends StatelessWidget {
                         width: 40,
                         height: 40,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Icon(
+                        errorBuilder: (_, _, _) => Icon(
                           compra.iconeChave != null
-                              ? IconesCompra.iconePorChave(
-                                  compra.iconeChave)
+                              ? IconesCompra.iconePorChave(compra.iconeChave)
                               : IconesCompra.iconePorDescricao(
-                                  compra.descricao),
+                                  compra.descricao,
+                                ),
                           color: corTexto,
                           size: 20,
                         ),
                       )
                     : Icon(
                         compra.iconeChave != null
-                            ? IconesCompra.iconePorChave(
-                                compra.iconeChave)
-                            : IconesCompra.iconePorDescricao(
-                                compra.descricao),
+                            ? IconesCompra.iconePorChave(compra.iconeChave)
+                            : IconesCompra.iconePorDescricao(compra.descricao),
                         color: corTexto,
                         size: 20,
                       ),
@@ -96,11 +94,10 @@ class CompraItem extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: paga ? corTexto.withOpacity(0.6) : corTexto,
+                      color: paga ? corTexto.withValues(alpha: 0.6) : corTexto,
                       fontSize: 14.5,
                       fontWeight: FontWeight.bold,
-                      decoration:
-                          paga ? TextDecoration.lineThrough : null,
+                      decoration: paga ? TextDecoration.lineThrough : null,
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -109,7 +106,7 @@ class CompraItem extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: corTexto.withOpacity(0.9),
+                      color: corTexto.withValues(alpha: 0.9),
                       fontSize: 12.5,
                     ),
                   ),
@@ -131,11 +128,13 @@ class CompraItem extends StatelessWidget {
                 const SizedBox(height: 4),
                 Container(
                   decoration: BoxDecoration(
-                    color: context.cores.texto.withOpacity(0.22),
+                    color: context.cores.texto.withValues(alpha: 0.22),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   child: Text(
                     rotulo.toUpperCase(),
                     maxLines: 1,
@@ -181,13 +180,20 @@ class CompraItem extends StatelessWidget {
                         shape: BoxShape.circle,
                         color: context.cores.perigo,
                       ),
-                      child: Icon(Icons.delete_outline,
-                          color: context.cores.texto, size: 22),
+                      child: Icon(
+                        Icons.delete_outline,
+                        color: context.cores.texto,
+                        size: 22,
+                      ),
                     ),
                     const SizedBox(width: 10),
-                    Text('Excluir',
-                        style: TextStyle(
-                            color: context.cores.texto, fontWeight: FontWeight.bold)),
+                    Text(
+                      'Excluir',
+                      style: TextStyle(
+                        color: context.cores.texto,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ],
                 ),
               )
@@ -199,9 +205,13 @@ class CompraItem extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Paga',
-                        style: TextStyle(
-                            color: context.cores.texto, fontWeight: FontWeight.bold)),
+                    Text(
+                      'Paga',
+                      style: TextStyle(
+                        color: context.cores.texto,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(width: 10),
                     Container(
                       width: 40,
@@ -210,8 +220,11 @@ class CompraItem extends StatelessWidget {
                         shape: BoxShape.circle,
                         color: context.cores.sucesso,
                       ),
-                      child: Icon(Icons.check_circle_outline,
-                          color: context.cores.texto, size: 22),
+                      child: Icon(
+                        Icons.check_circle_outline,
+                        color: context.cores.texto,
+                        size: 22,
+                      ),
                     ),
                   ],
                 ),
@@ -224,22 +237,32 @@ class CompraItem extends StatelessWidget {
               context: context,
               builder: (ctx) => AlertDialog(
                 backgroundColor: context.cores.superficie,
-                title: Text('Excluir compra?',
-                    style: TextStyle(color: context.cores.texto)),
+                title: Text(
+                  'Excluir compra?',
+                  style: TextStyle(color: context.cores.texto),
+                ),
                 content: Text(
                   '${compra.descricao}\n${formatarMoeda(compra.valorTotal)} será removida da fatura.',
-                  style: TextStyle(color: context.cores.texto.withOpacity(0.7)),
+                  style: TextStyle(
+                    color: context.cores.texto.withValues(alpha: 0.7),
+                  ),
                 ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(ctx).pop(false),
-                    child: Text('Cancelar',
-                        style: TextStyle(color: context.cores.texto.withOpacity(0.7))),
+                    child: Text(
+                      'Cancelar',
+                      style: TextStyle(
+                        color: context.cores.texto.withValues(alpha: 0.7),
+                      ),
+                    ),
                   ),
                   TextButton(
                     onPressed: () => Navigator.of(ctx).pop(true),
-                    child: Text('Excluir',
-                        style: TextStyle(color: context.cores.perigoClaro)),
+                    child: Text(
+                      'Excluir',
+                      style: TextStyle(color: context.cores.perigoClaro),
+                    ),
                   ),
                 ],
               ),

@@ -1,11 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum ModoVisualizacao {
-  lista,
-  gradeImagem,
-  gradeDetalhes,
-  gradeImagemDetalhes,
-}
+enum ModoVisualizacao { lista, gradeImagem, gradeDetalhes, gradeImagemDetalhes }
 
 extension ModoVisualizacaoX on ModoVisualizacao {
   String get rotulo {

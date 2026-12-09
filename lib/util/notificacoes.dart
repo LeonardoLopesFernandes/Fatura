@@ -23,7 +23,8 @@ Future<void> agendarLembretes(bool ativo) async {
     }
     final androidImpl = _plugin
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     await androidImpl?.requestNotificationsPermission();
     await _plugin.periodicallyShow(
       _idNotificacao,
@@ -51,7 +52,8 @@ Future<void> notificarVencimentos(List<String> linhas) async {
     if (linhas.isEmpty) return;
     final androidImpl = _plugin
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     await androidImpl?.requestNotificationsPermission();
     await _plugin.show(
       1,

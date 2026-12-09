@@ -4,7 +4,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../models/banco.dart';
 import '../../data/catalogo_icones.dart';
 import '../../data/recursos_banco.dart';
-import '../../ui/tema.dart';
 import '../../ui/temas.dart';
 
 class BancoLogo extends StatelessWidget {
@@ -43,8 +42,7 @@ class BancoLogo extends StatelessWidget {
             height: inner,
             fit: BoxFit.contain,
             colorFilter: banco.corDoIcone != null
-                ? ColorFilter.mode(
-                    Color(banco.corDoIcone!), BlendMode.srcIn)
+                ? ColorFilter.mode(Color(banco.corDoIcone!), BlendMode.srcIn)
                 : null,
           );
         } else {
@@ -72,7 +70,7 @@ class BancoLogo extends StatelessWidget {
         borderRadius: BorderRadius.circular(raio),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.25),
+            color: Colors.black.withValues(alpha: 0.25),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),

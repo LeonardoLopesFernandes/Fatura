@@ -23,7 +23,8 @@ class OpenFinanceInvoice {
   Mes get mesFatura => Mes(dueDate.year, dueDate.month);
 
   factory OpenFinanceInvoice.fromJson(Map<String, dynamic> json) {
-    final due = DateTime.tryParse(
+    final due =
+        DateTime.tryParse(
           (json['dueDate'] ?? json['due_date'] ?? '').toString(),
         ) ??
         DateTime.now();
@@ -31,14 +32,14 @@ class OpenFinanceInvoice {
       (json['closingDate'] ?? json['closing_date'] ?? '').toString(),
     );
     return OpenFinanceInvoice(
-      institutionName: (json['institutionName'] ??
-              json['bankName'] ??
-              json['name'] ??
-              'Banco')
-          .toString(),
+      institutionName:
+          (json['institutionName'] ??
+                  json['bankName'] ??
+                  json['name'] ??
+                  'Banco')
+              .toString(),
       accountId: (json['accountId'] ?? json['account_id'] ?? '').toString(),
-      cardLast4:
-          (json['cardLast4'] ?? json['card_last4'])?.toString(),
+      cardLast4: (json['cardLast4'] ?? json['card_last4'])?.toString(),
       dueDate: due,
       closingDate: closing,
       total: ((json['total'] ?? json['totalAmount'] ?? 0) as num).toDouble(),
@@ -116,8 +117,10 @@ class HttpOpenFinanceService implements OpenFinanceService {
   }
 }
 
-const String openFinanceApiBase =
-    String.fromEnvironment('OPEN_FINANCE_API', defaultValue: '');
+const String openFinanceApiBase = String.fromEnvironment(
+  'OPEN_FINANCE_API',
+  defaultValue: '',
+);
 
 bool get openFinanceUsandoMock => openFinanceApiBase.trim().isEmpty;
 

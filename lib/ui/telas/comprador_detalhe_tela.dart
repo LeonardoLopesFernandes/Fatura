@@ -52,8 +52,9 @@ class CompradorDetalheScreen extends StatelessWidget {
     final mes = vm.mesSelecionado;
     final faturaBruta = vm.faturaDoCompradorBrutoNoMes(comprador.id, mes);
     final faturaRestante = vm.faturaDoCompradorNoMes(comprador.id, mes);
-    final grupos =
-        vm.agruparPorBanco(vm.comprasDoCompradorNoMes(comprador.id, mes));
+    final grupos = vm.agruparPorBanco(
+      vm.comprasDoCompradorNoMes(comprador.id, mes),
+    );
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -88,7 +89,12 @@ class CompradorDetalheScreen extends StatelessWidget {
           ),
           IconButton(
             onPressed: () => _mostrarCompartilhar(
-                context, vm, comprador.nome, faturaBruta, grupos),
+              context,
+              vm,
+              comprador.nome,
+              faturaBruta,
+              grupos,
+            ),
             icon: Icon(Icons.share, color: context.cores.azulClaro),
           ),
           IconButton(
@@ -119,13 +125,15 @@ class CompradorDetalheScreen extends StatelessWidget {
                       aoSelecionar: vm.definirMesSelecionado,
                     ),
                     const SizedBox(height: 8),
-                    Text('FATURA INDIVIDUAL',
-                        style: TextStyle(
-                          color: context.cores.tituloSecao,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1,
-                        )),
+                    Text(
+                      'FATURA INDIVIDUAL',
+                      style: TextStyle(
+                        color: context.cores.tituloSecao,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1,
+                      ),
+                    ),
                     const SizedBox(height: 6),
                     Text(
                       formatarMoeda(faturaBruta),
@@ -153,7 +161,9 @@ class CompradorDetalheScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           child: Text(
                             formatarMoeda(faturaRestante),
                             style: TextStyle(
@@ -180,17 +190,21 @@ class CompradorDetalheScreen extends StatelessWidget {
                           disabledBackgroundColor:
                               context.cores.superficieElevada,
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14)),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
                         child: const Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(Icons.add_shopping_cart),
                             SizedBox(width: 8),
-                            Text('Nova Compra',
-                                style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold)),
+                            Text(
+                              'Nova Compra',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -199,7 +213,10 @@ class CompradorDetalheScreen extends StatelessWidget {
                     if (grupos.isEmpty)
                       Text(
                         'Nenhuma compra registrada para este devedor.',
-                        style: TextStyle(color: context.cores.textoSuave, fontSize: 14),
+                        style: TextStyle(
+                          color: context.cores.textoSuave,
+                          fontSize: 14,
+                        ),
                       )
                     else
                       ...grupos.map((grupo) {
@@ -209,15 +226,14 @@ class CompradorDetalheScreen extends StatelessWidget {
                             banco: grupo.banco,
                             compras: grupo.compras,
                             mes: mes,
-                            onRemove: (compra) =>
-                                vm.removerCompra(compra.id),
+                            onRemove: (compra) => vm.removerCompra(compra.id),
                             onPagaChanged: (compra, paga) =>
                                 vm.marcarPaga(compra.id, mes, paga),
                             onEdit: (compra) =>
                                 editarCompraAcesso(context, compra),
                           ),
                         );
-                      }).toList(),
+                      }),
                   ],
                 ),
               ),
@@ -255,7 +271,10 @@ class CompradorDetalheScreen extends StatelessWidget {
     double fatura,
     List<Grupo> grupos,
   ) {
-    final mes = Provider.of<FaturaViewModel>(context, listen: false).mesSelecionado;
+    final mes = Provider.of<FaturaViewModel>(
+      context,
+      listen: false,
+    ).mesSelecionado;
     showModalBottomSheet(
       context: context,
       backgroundColor: context.cores.superficie,
@@ -265,50 +284,73 @@ class CompradorDetalheScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Compartilhar como',
-                style: TextStyle(
-                    color: context.cores.texto,
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'Compartilhar como',
+              style: TextStyle(
+                color: context.cores.texto,
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             const SizedBox(height: 8),
             ListTile(
               leading: Icon(Icons.image, color: context.cores.texto),
-              title: Text('Imagem (PNG)',
-                  style: TextStyle(color: context.cores.texto)),
-              subtitle: Text('Captura visual da fatura',
-                  style: TextStyle(color: context.cores.textoSuave)),
+              title: Text(
+                'Imagem (PNG)',
+                style: TextStyle(color: context.cores.texto),
+              ),
+              subtitle: Text(
+                'Captura visual da fatura',
+                style: TextStyle(color: context.cores.textoSuave),
+              ),
               onTap: () async {
                 final caminho = await gerarImagem(
-                    nome: nome, fatura: fatura, grupos: grupos, mes: mes);
+                  nome: nome,
+                  fatura: fatura,
+                  grupos: grupos,
+                  mes: mes,
+                );
                 if (sheetContext.mounted) {
                   Navigator.of(sheetContext).pop();
-                  compartilharArquivo(
-                      sheetContext, caminho, 'image/png', nome);
+                  compartilharArquivo(sheetContext, caminho, 'image/png', nome);
                 }
               },
             ),
             ListTile(
               leading: Icon(Icons.picture_as_pdf, color: context.cores.texto),
-              title:
-                  Text('PDF', style: TextStyle(color: context.cores.texto)),
-              subtitle: Text('Documento formatado',
-                  style: TextStyle(color: context.cores.textoSuave)),
+              title: Text('PDF', style: TextStyle(color: context.cores.texto)),
+              subtitle: Text(
+                'Documento formatado',
+                style: TextStyle(color: context.cores.textoSuave),
+              ),
               onTap: () async {
                 final caminho = await gerarPdf(
-                    nome: nome, fatura: fatura, grupos: grupos, mes: mes);
+                  nome: nome,
+                  fatura: fatura,
+                  grupos: grupos,
+                  mes: mes,
+                );
                 if (sheetContext.mounted) {
                   Navigator.of(sheetContext).pop();
                   compartilharArquivo(
-                      sheetContext, caminho, 'application/pdf', nome);
+                    sheetContext,
+                    caminho,
+                    'application/pdf',
+                    nome,
+                  );
                 }
               },
             ),
             ListTile(
               leading: Icon(Icons.text_snippet, color: context.cores.texto),
-              title:
-                  Text('Texto', style: TextStyle(color: context.cores.texto)),
-              subtitle: Text('Compartilhar como mensagem',
-                  style: TextStyle(color: context.cores.textoSuave)),
+              title: Text(
+                'Texto',
+                style: TextStyle(color: context.cores.texto),
+              ),
+              subtitle: Text(
+                'Compartilhar como mensagem',
+                style: TextStyle(color: context.cores.textoSuave),
+              ),
               onTap: () {
                 final texto = StringBuffer();
                 texto.writeln('Fatura - $nome');
@@ -316,59 +358,64 @@ class CompradorDetalheScreen extends StatelessWidget {
                 texto.writeln('');
                 for (final g in grupos) {
                   final subtotal = g.compras.fold(
-                      0.0, (s, c) => s + c.valorIndividual);
-                  texto.writeln('${g.banco.nome} (${formatarMoeda(subtotal)}):');
+                    0.0,
+                    (s, c) => s + c.valorIndividual,
+                  );
+                  texto.writeln(
+                    '${g.banco.nome} (${formatarMoeda(subtotal)}):',
+                  );
                   for (final c in g.compras) {
                     texto.writeln(
-                        '  - ${c.descricao}: ${formatarMoeda(c.valorIndividual)}');
+                      '  - ${c.descricao}: ${formatarMoeda(c.valorIndividual)}',
+                    );
                   }
                   texto.writeln('');
                 }
                 texto.writeln('Total: ${formatarMoeda(fatura)}');
                 Navigator.of(sheetContext).pop();
-                Share.share(
-                  texto.toString(),
-                  subject: 'Fatura - $nome',
-                );
+                Share.share(texto.toString(), subject: 'Fatura - $nome');
               },
             ),
             ListTile(
               leading: Icon(Icons.table_chart, color: context.cores.texto),
-              title:
-                  Text('CSV', style: TextStyle(color: context.cores.texto)),
-              subtitle: Text('Planilha separada por vírgulas',
-                  style: TextStyle(color: context.cores.textoSuave)),
+              title: Text('CSV', style: TextStyle(color: context.cores.texto)),
+              subtitle: Text(
+                'Planilha separada por vírgulas',
+                style: TextStyle(color: context.cores.textoSuave),
+              ),
               onTap: () async {
                 try {
                   final dir = Directory(
-                      '${(await getTemporaryDirectory()).path}/compartilhamento');
+                    '${(await getTemporaryDirectory()).path}/compartilhamento',
+                  );
                   await dir.create(recursive: true);
                   final csv = StringBuffer();
                   csv.writeln('banco,descricao,valor');
                   for (final g in grupos) {
                     for (final c in g.compras) {
                       csv.writeln(
-                          '"${g.banco.nome.replaceAll('"', "'")}",'
-                          '"${c.descricao.replaceAll('"', "'")}",'
-                          '${c.valorIndividual.toStringAsFixed(2).replaceAll('.', ',')}');
+                        '"${g.banco.nome.replaceAll('"', "'")}",'
+                        '"${c.descricao.replaceAll('"', "'")}",'
+                        '${c.valorIndividual.toStringAsFixed(2).replaceAll('.', ',')}',
+                      );
                     }
                   }
                   final arquivo = File(
-                      '${dir.path}/fatura_${limparNome(nome)}.csv');
+                    '${dir.path}/fatura_${limparNome(nome)}.csv',
+                  );
                   await arquivo.writeAsString(csv.toString());
                   if (sheetContext.mounted) {
                     Navigator.of(sheetContext).pop();
-                    await Share.shareXFiles(
-                      [XFile(arquivo.path, mimeType: 'text/csv')],
-                      subject: 'Fatura - $nome',
-                    );
+                    await Share.shareXFiles([
+                      XFile(arquivo.path, mimeType: 'text/csv'),
+                    ], subject: 'Fatura - $nome');
                   }
                 } catch (_) {
                   if (sheetContext.mounted) {
                     ScaffoldMessenger.of(sheetContext).showSnackBar(
                       const SnackBar(
-                          content:
-                              Text('Não foi possível gerar o CSV.')),
+                        content: Text('Não foi possível gerar o CSV.'),
+                      ),
                     );
                   }
                 }
@@ -380,75 +427,26 @@ class CompradorDetalheScreen extends StatelessWidget {
     );
   }
 
-  String _montarTexto(
-      FaturaViewModel vm, String nome, double fatura, List<Grupo> grupos) {
-    final mes = vm.mesSelecionado;
-    final buffer = StringBuffer();
-    buffer.writeln('Fatura - $nome');
-    buffer.writeln('Mês: ${rotuloMesLongo(mes)}');
-    buffer.writeln('');
-    if (grupos.isEmpty) {
-      buffer.writeln('Nenhuma compra neste mês.');
-    }
-    for (final g in grupos) {
-      buffer.writeln(g.banco.nome);
-      for (final c in g.compras) {
-        final parcela = c.quantidadeParcelas > 1
-            ? ' (${c.parcelaNoMes(mes)}/${c.quantidadeParcelas})'
-            : '';
-        final pago = c.pagaNoMes(mes) ? ' [pago neste mês]' : '';
-        buffer.writeln(
-            '  - ${c.descricao}: ${formatarMoeda(c.valorIndividual)}$parcela$pago');
-      }
-    }
-    buffer.writeln('');
-    buffer.writeln('Total: ${formatarMoeda(fatura)}');
-    return buffer.toString();
-  }
-
-  String _montarCsv(FaturaViewModel vm, String nome, List<Grupo> grupos) {
-    final mes = vm.mesSelecionado;
-    final buffer = StringBuffer();
-    buffer.writeln(
-        'devedor,banco,descricao,valor,parcelas,parcela,data,paga_no_mes');
-    for (final g in grupos) {
-      for (final c in g.compras) {
-        final data =
-            '${c.data.ano}-${c.data.mes.toString().padLeft(2, '0')}';
-        buffer.writeln(
-            '"${nome.replaceAll('"', "'")}",'
-            '"${g.banco.nome.replaceAll('"', "'")}",'
-            '"${c.descricao.replaceAll('"', "'")}",'
-            '${c.valorIndividual.toStringAsFixed(2).replaceAll('.', ',')},'
-            '${c.quantidadeParcelas},'
-            '${c.parcelaNoMes(mes)},'
-            '$data,'
-            '${c.pagaNoMes(mes) ? 'sim' : 'nao'}');
-      }
-    }
-    return buffer.toString();
-  }
-
-  void _confirmarApagar(
-    BuildContext context,
-    FaturaViewModel vm,
-    String id,
-  ) {
+  void _confirmarApagar(BuildContext context, FaturaViewModel vm, String id) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.cores.superficie,
-        title: Text('Apagar devedor?',
-            style: TextStyle(color: context.cores.texto)),
+        title: Text(
+          'Apagar devedor?',
+          style: TextStyle(color: context.cores.texto),
+        ),
         content: Text(
           'Todas as compras de ${vm.compradorPorId(id)?.nome ?? ''} serão removidas.',
-          style: TextStyle(color: context.cores.texto.withOpacity(0.7)),
+          style: TextStyle(color: context.cores.texto.withValues(alpha: 0.7)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('Cancelar',
-                style: TextStyle(color: context.cores.textoSuave)),
+            child: Text(
+              'Cancelar',
+              style: TextStyle(color: context.cores.textoSuave),
+            ),
           ),
           TextButton(
             onPressed: () {
@@ -456,8 +454,10 @@ class CompradorDetalheScreen extends StatelessWidget {
               Navigator.of(ctx).pop();
               onVoltar();
             },
-            child: Text('Apagar',
-                style: TextStyle(color: context.cores.perigoClaro)),
+            child: Text(
+              'Apagar',
+              style: TextStyle(color: context.cores.perigoClaro),
+            ),
           ),
         ],
       ),
@@ -501,17 +501,19 @@ class _GrupoCardState extends State<GrupoCard> {
   @override
   Widget build(BuildContext context) {
     final qtd = widget.compras.length;
-    final subtotal =
-        widget.compras.fold(0.0, (s, c) => s + c.valorIndividual);
-    final todasPagas = widget.compras.isNotEmpty &&
+    final subtotal = widget.compras.fold(0.0, (s, c) => s + c.valorIndividual);
+    final todasPagas =
+        widget.compras.isNotEmpty &&
         widget.compras.every((c) => c.pagaNoMes(widget.mes));
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Color(widget.banco.cor).withOpacity(0.12),
+        color: Color(widget.banco.cor).withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-            color: Color(widget.banco.cor).withOpacity(0.3), width: 1),
+          color: Color(widget.banco.cor).withValues(alpha: 0.3),
+          width: 1,
+        ),
       ),
       child: Column(
         children: [
@@ -600,7 +602,7 @@ class _GrupoCardState extends State<GrupoCard> {
                   onEdit: () => widget.onEdit(compra),
                 ),
               );
-            }).toList(),
+            }),
         ],
       ),
     );
@@ -638,248 +640,277 @@ class _PreviewCompartilharState extends State<_PreviewCompartilhar> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Preview da Fatura',
-              style: TextStyle(
-                  color: context.cores.texto, fontSize: 17, fontWeight: FontWeight.bold)),
+          Text(
+            'Preview da Fatura',
+            style: TextStyle(
+              color: context.cores.texto,
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(widget.nome,
-              style: TextStyle(color: context.cores.textoSuave, fontSize: 13)),
+          Text(
+            widget.nome,
+            style: TextStyle(color: context.cores.textoSuave, fontSize: 13),
+          ),
           const SizedBox(height: 8),
           Flexible(
             child: ListView(
               shrinkWrap: true,
               children: [
                 Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFF0D1B2A),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('FATURA INDIVIDUAL',
-                    style: TextStyle(
-                      color: Color(0xFFA0B0C0),
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1,
-                    )),
-                const SizedBox(height: 4),
-                Text(
-                  formatarMoeda(widget.fatura),
-                  style: TextStyle(
-                    color: context.cores.texto,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0D1B2A),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'FATURA INDIVIDUAL',
+                        style: TextStyle(
+                          color: Color(0xFFA0B0C0),
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        formatarMoeda(widget.fatura),
+                        style: TextStyle(
+                          color: context.cores.texto,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          ...widget.grupos.map((grupo) {
-            final subtotal = grupo.compras.fold(
-                0.0, (s, c) => s + c.valorIndividual);
-            final todasPagas = grupo.compras.isNotEmpty &&
-                grupo.compras.every((c) => c.pagaNoMes(widget.mes));
-            final expandido = _expandidos.contains(grupo.banco.id);
-            return Container(
-              width: double.infinity,
-              margin: const EdgeInsets.only(bottom: 4),
-              decoration: BoxDecoration(
-                color: Color(grupo.banco.cor).withOpacity(0.15),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                    color: Color(grupo.banco.cor).withOpacity(0.5), width: 1),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        if (expandido) {
-                          _expandidos.remove(grupo.banco.id);
-                        } else {
-                          _expandidos.add(grupo.banco.id);
-                        }
-                      });
-                    },
-                    behavior: HitTestBehavior.opaque,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 24,
-                            height: 24,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
+                const SizedBox(height: 8),
+                ...widget.grupos.map((grupo) {
+                  final subtotal = grupo.compras.fold(
+                    0.0,
+                    (s, c) => s + c.valorIndividual,
+                  );
+                  final todasPagas =
+                      grupo.compras.isNotEmpty &&
+                      grupo.compras.every((c) => c.pagaNoMes(widget.mes));
+                  final expandido = _expandidos.contains(grupo.banco.id);
+                  return Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 4),
+                    decoration: BoxDecoration(
+                      color: Color(grupo.banco.cor).withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: Color(grupo.banco.cor).withValues(alpha: 0.5),
+                        width: 1,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              if (expandido) {
+                                _expandidos.remove(grupo.banco.id);
+                              } else {
+                                _expandidos.add(grupo.banco.id);
+                              }
+                            });
+                          },
+                          behavior: HitTestBehavior.opaque,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
                             ),
-                            alignment: Alignment.center,
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 24,
+                                  height: 24,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    grupo.banco.nome.trim().isNotEmpty
+                                        ? grupo.banco.nome
+                                              .trim()
+                                              .substring(0, 1)
+                                              .toUpperCase()
+                                        : '?',
+                                    style: TextStyle(
+                                      color: Color(grupo.banco.cor),
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    grupo.banco.nome.toUpperCase(),
+                                    style: TextStyle(
+                                      color: context.cores.texto,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                if (todasPagas)
+                                  Container(
+                                    width: 22,
+                                    height: 22,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: Color(0xFF00C853),
+                                    ),
+                                    child: Icon(
+                                      Icons.check,
+                                      color: Colors.white,
+                                      size: 14,
+                                    ),
+                                  ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  formatarMoeda(subtotal),
+                                  style: TextStyle(
+                                    color: context.cores.texto,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  expandido
+                                      ? Icons.keyboard_arrow_up
+                                      : Icons.keyboard_arrow_down,
+                                  color: context.cores.textoSuave,
+                                  size: 16,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                             child: Text(
-                              grupo.banco.nome.trim().isNotEmpty
-                                  ? grupo.banco.nome.trim().substring(0, 1).toUpperCase()
-                                  : '?',
+                              formatarMoeda(subtotal),
                               style: TextStyle(
-                                color: Color(grupo.banco.cor),
+                                color: context.cores.texto,
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              grupo.banco.nome.toUpperCase(),
-                              style: TextStyle(
-                                color: context.cores.texto,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          if (todasPagas)
-                            Container(
-                              width: 22,
-                              height: 22,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Color(0xFF00C853),
-                              ),
-                              child: Icon(
-                                Icons.check,
-                                color: Colors.white,
-                                size: 14,
-                              ),
-                            ),
-                          const SizedBox(width: 6),
-                          Text(
-                            formatarMoeda(subtotal),
-                            style: TextStyle(
-                              color: context.cores.texto,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Icon(
-                            expandido
-                                ? Icons.keyboard_arrow_up
-                                : Icons.keyboard_arrow_down,
-                            color: context.cores.textoSuave,
-                            size: 16,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        formatarMoeda(subtotal),
-                        style: TextStyle(
-                          color: context.cores.texto,
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
                         ),
-                      ),
-                    ),
-                  ),
-                  if (expandido) ...[
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
-                      child: Column(
-                        children: [
-                          ...grupo.compras.map((compra) {
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 4),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 28,
-                                    height: 28,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withOpacity(0.1),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: ClipRRect(
-                                      borderRadius:
-                                          BorderRadius.circular(6),
-                                      child: compra.iconeArquivo != null
-                                          ? Image.file(
-                                              File(compra.iconeArquivo!),
-                                              width: 28,
-                                              height: 28,
-                                              fit: BoxFit.cover,
-                                              errorBuilder: (_, __, ___) =>
-                                                  Icon(
-                                                compra.iconeChave != null
-                                                    ? IconesCompra.iconePorChave(
-                                                        compra.iconeChave)
-                                                    : IconesCompra
-                                                        .iconePorDescricao(
-                                                            compra.descricao),
-                                                color: context
-                                                    .cores.textoSuave,
-                                                size: 14,
-                                              ),
-                                            )
-                                          : Icon(
-                                              compra.iconeChave != null
-                                                  ? IconesCompra.iconePorChave(
-                                                      compra.iconeChave)
-                                                  : IconesCompra
-                                                      .iconePorDescricao(
-                                                          compra.descricao),
-                                              color: context
-                                                  .cores.textoSuave,
-                                              size: 14,
+                        if (expandido) ...[
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+                            child: Column(
+                              children: [
+                                ...grupo.compras.map((compra) {
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 28,
+                                          height: 28,
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withValues(
+                                              alpha: 0.1,
                                             ),
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
+                                          ),
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
+                                            child: compra.iconeArquivo != null
+                                                ? Image.file(
+                                                    File(compra.iconeArquivo!),
+                                                    width: 28,
+                                                    height: 28,
+                                                    fit: BoxFit.cover,
+                                                    errorBuilder: (_, _, _) => Icon(
+                                                      compra.iconeChave != null
+                                                          ? IconesCompra.iconePorChave(
+                                                              compra.iconeChave,
+                                                            )
+                                                          : IconesCompra.iconePorDescricao(
+                                                              compra.descricao,
+                                                            ),
+                                                      color: context
+                                                          .cores
+                                                          .textoSuave,
+                                                      size: 14,
+                                                    ),
+                                                  )
+                                                : Icon(
+                                                    compra.iconeChave != null
+                                                        ? IconesCompra.iconePorChave(
+                                                            compra.iconeChave,
+                                                          )
+                                                        : IconesCompra.iconePorDescricao(
+                                                            compra.descricao,
+                                                          ),
+                                                    color: context
+                                                        .cores
+                                                        .textoSuave,
+                                                    size: 14,
+                                                  ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Text(
+                                            compra.descricao,
+                                            style: TextStyle(
+                                              color: Color(0xFFE0E0E0),
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        ),
+                                        Text(
+                                          formatarMoeda(compra.valorIndividual),
+                                          style: TextStyle(
+                                            color: context.cores.texto,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      compra.descricao,
-                                      style: TextStyle(
-                                        color: Color(0xFFE0E0E0),
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ),
-                                  Text(
-                                    formatarMoeda(compra.valorIndividual),
-                                    style: TextStyle(
-                                      color: context.cores.texto,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }).toList(),
+                                  );
+                                }),
+                              ],
+                            ),
+                          ),
                         ],
-                      ),
+                      ],
                     ),
-                  ],
-                ],
-              ),
-            );
-          }).toList(),
+                  );
+                }),
               ],
             ),
           ),
@@ -896,11 +927,13 @@ class _PreviewCompartilharState extends State<_PreviewCompartilhar> {
                 backgroundColor: context.cores.primaria,
                 foregroundColor: context.cores.texto,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
-              child: Text('Compartilhar',
-                  style: TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.bold)),
+              child: Text(
+                'Compartilhar',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
             ),
           ),
           const SizedBox(height: 6),

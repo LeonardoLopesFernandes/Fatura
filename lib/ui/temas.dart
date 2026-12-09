@@ -158,15 +158,17 @@ class TemaProvider extends ChangeNotifier {
 
   void aplicarSistema() {
     final escuro = !cores.claro;
-    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
-      statusBarColor: cores.statusBar,
-      statusBarIconBrightness:
-          escuro ? Brightness.light : Brightness.dark,
-      statusBarBrightness: escuro ? Brightness.light : Brightness.dark,
-      systemNavigationBarColor: cores.statusBar,
-      systemNavigationBarIconBrightness:
-          escuro ? Brightness.light : Brightness.dark,
-    ));
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
+        statusBarColor: cores.statusBar,
+        statusBarIconBrightness: escuro ? Brightness.light : Brightness.dark,
+        statusBarBrightness: escuro ? Brightness.light : Brightness.dark,
+        systemNavigationBarColor: cores.statusBar,
+        systemNavigationBarIconBrightness: escuro
+            ? Brightness.light
+            : Brightness.dark,
+      ),
+    );
   }
 }
 
@@ -177,4 +179,143 @@ class EsquemaAtual {
 extension TemaContext on BuildContext {
   EsquemaCores get cores =>
       Provider.of<TemaProvider>(this, listen: false).cores;
+}
+
+ThemeData temaPara(EsquemaCores c) {
+  final brilho = c.claro ? Brightness.light : Brightness.dark;
+  final base = ThemeData(brightness: brilho, useMaterial3: true);
+  final esquema =
+      (c.claro ? const ColorScheme.light() : const ColorScheme.dark()).copyWith(
+        primary: c.primaria,
+        onPrimary: c.textoSobreCor,
+        secondary: c.azulClaro,
+        onSecondary: c.textoSobreCor,
+        surface: c.superficie,
+        onSurface: c.texto,
+        error: c.perigo,
+        onError: Colors.white,
+      );
+  final tipografia = base.textTheme
+      .apply(bodyColor: c.texto, displayColor: c.texto)
+      .copyWith(
+        titleLarge: base.textTheme.titleLarge?.copyWith(
+          color: c.texto,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.2,
+        ),
+        titleMedium: base.textTheme.titleMedium?.copyWith(
+          color: c.texto,
+          fontWeight: FontWeight.w600,
+        ),
+        titleSmall: base.textTheme.titleSmall?.copyWith(
+          color: c.texto,
+          fontWeight: FontWeight.w600,
+        ),
+        bodyLarge: base.textTheme.bodyLarge?.copyWith(
+          color: c.texto,
+          height: 1.35,
+        ),
+        bodyMedium: base.textTheme.bodyMedium?.copyWith(
+          color: c.texto,
+          height: 1.35,
+        ),
+        labelLarge: base.textTheme.labelLarge?.copyWith(
+          color: c.texto,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.1,
+        ),
+      );
+  return base.copyWith(
+    colorScheme: esquema,
+    primaryColor: c.primaria,
+    scaffoldBackgroundColor: Colors.transparent,
+    textTheme: tipografia,
+    iconTheme: IconThemeData(color: c.texto),
+    dividerColor: c.texto.withValues(alpha: 0.08),
+    splashColor: c.primaria.withValues(alpha: 0.08),
+    highlightColor: c.primaria.withValues(alpha: 0.05),
+    appBarTheme: AppBarTheme(
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: true,
+      titleTextStyle: tipografia.titleMedium?.copyWith(
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        color: c.texto,
+      ),
+      iconTheme: IconThemeData(color: c.texto),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: c.superficieElevada,
+      contentTextStyle: tipografia.bodyMedium?.copyWith(color: c.texto),
+      actionTextColor: c.azulClaro,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      elevation: 6,
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: c.superficie,
+      modalBackgroundColor: c.superficie,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+    ),
+    dividerTheme: DividerThemeData(
+      color: c.texto.withValues(alpha: 0.08),
+      thickness: 1,
+      space: 1,
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: c.primaria,
+        foregroundColor: c.textoSobreCor,
+        textStyle: tipografia.labelLarge,
+        elevation: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: c.primaria,
+        foregroundColor: c.textoSobreCor,
+        textStyle: tipografia.labelLarge,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: c.azulClaro,
+        textStyle: tipografia.labelLarge,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: c.azulClaro,
+        textStyle: tipografia.labelLarge,
+        side: BorderSide(color: c.texto.withValues(alpha: 0.18)),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: c.navBar,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: c.primaria.withValues(alpha: 0.25),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (estados) => tipografia.labelMedium?.copyWith(
+          color: estados.contains(WidgetState.selected)
+              ? c.texto
+              : c.textoSuave,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    ),
+  );
 }

@@ -61,9 +61,9 @@ class _EditarCompraDialogState extends State<EditarCompraDialog> {
     final c = widget.compra;
     _descricao = TextEditingController(text: c.descricao);
     _valor = TextEditingController(
-      text: formatarMoeda(c.valorTotal)
-          .replaceAll('R\$', '')
-          .replaceAll(' ', ''),
+      text: formatarMoeda(
+        c.valorTotal,
+      ).replaceAll('R\$', '').replaceAll(' ', ''),
     );
     _parcelas = TextEditingController(text: c.quantidadeParcelas.toString());
     _bancoId = c.bancoId;
@@ -99,10 +99,11 @@ class _EditarCompraDialogState extends State<EditarCompraDialog> {
 
     return AlertDialog(
       backgroundColor: context.cores.superficie,
-      insetPadding:
-          const EdgeInsets.symmetric(horizontal: 10, vertical: 24),
-      title: Text('Editar compra',
-          style: TextStyle(color: context.cores.texto)),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 24),
+      title: Text(
+        'Editar compra',
+        style: TextStyle(color: context.cores.texto),
+      ),
       content: SizedBox(
         width: double.maxFinite,
         child: SingleChildScrollView(
@@ -110,292 +111,329 @@ class _EditarCompraDialogState extends State<EditarCompraDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-            Campo(
-              'Descrição',
-              TextField(
-                controller: _descricao,
+              Campo(
+                'Descrição',
+                TextField(
+                  controller: _descricao,
+                  focusNode: _focoDescricao,
+                  style: TextStyle(color: context.cores.texto, fontSize: 16),
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: campoCores(''),
+                  onChanged: (v) {
+                    if (_iconeManual) return;
+                    final auto = IconesCompra.chavePorDescricao(v);
+                    if (auto != _iconeChave) {
+                      setState(() => _iconeChave = auto);
+                    }
+                  },
+                ),
+                hint: 'Nome da compra',
                 focusNode: _focoDescricao,
-                style: TextStyle(color: context.cores.texto, fontSize: 16),
-                textCapitalization: TextCapitalization.sentences,
-                decoration: campoCores(''),
-                onChanged: (v) {
-                  if (_iconeManual) return;
-                  final auto = IconesCompra.chavePorDescricao(v);
-                  if (auto != _iconeChave) {
-                    setState(() => _iconeChave = auto);
-                  }
-                },
               ),
-              hint: 'Nome da compra',
-              focusNode: _focoDescricao,
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: Campo(
-                    'Valor (R\$)',
-                    TextField(
-                      controller: _valor,
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Campo(
+                      'Valor (R\$)',
+                      TextField(
+                        controller: _valor,
+                        focusNode: _focoValor,
+                        style: TextStyle(
+                          color: context.cores.texto,
+                          fontSize: 16,
+                        ),
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          BrazilianCurrencyInputFormatter(),
+                        ],
+                        decoration: campoCores(''),
+                      ),
+                      hint: 'Valor',
                       focusNode: _focoValor,
-                      style: TextStyle(color: context.cores.texto, fontSize: 16),
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        BrazilianCurrencyInputFormatter(),
-                      ],
-                      decoration: campoCores(''),
                     ),
-                    hint: 'Valor',
-                    focusNode: _focoValor,
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Campo(
-                    'Parcelas',
-                    TextField(
-                      controller: _parcelas,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Campo(
+                      'Parcelas',
+                      TextField(
+                        controller: _parcelas,
+                        focusNode: _focoParcelas,
+                        style: TextStyle(
+                          color: context.cores.texto,
+                          fontSize: 16,
+                        ),
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        decoration: campoCores(''),
+                      ),
+                      hint: 'Parcela',
                       focusNode: _focoParcelas,
-                      style: TextStyle(color: context.cores.texto, fontSize: 16),
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly
-                      ],
-                      decoration: campoCores(''),
                     ),
-                    hint: 'Parcela',
-                    focusNode: _focoParcelas,
                   ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Campo(
+                'Cartão do lançamento',
+                vm.bancos.isEmpty
+                    ? Text(
+                        'Cadastre um banco primeiro.',
+                        style: TextStyle(
+                          color: context.cores.textoSuave,
+                          fontSize: 13,
+                        ),
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              spacing: 8,
+                              children: vm.bancos.map((banco) {
+                                final selecionado = banco.id == _bancoId;
+                                return GestureDetector(
+                                  onTap: () =>
+                                      setState(() => _bancoId = banco.id),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: selecionado
+                                          ? Color(banco.cor)
+                                          : context.cores.superficieElevada,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: selecionado
+                                            ? context.cores.texto
+                                            : context.cores.texto.withValues(
+                                                alpha: 0.12,
+                                              ),
+                                        width: 1.5,
+                                      ),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        BancoLogo(
+                                          banco: banco,
+                                          tamanho: 30,
+                                          raio: 8,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          banco.nome,
+                                          style: TextStyle(
+                                            color: selecionado
+                                                ? contrastePara(banco.cor)
+                                                : context.cores.texto,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                          TextButton.icon(
+                            onPressed: () async {
+                              final id = await mostrarSeletorBanco(
+                                context,
+                                bancos: vm.bancos,
+                                atual: _bancoId,
+                              );
+                              if (id != null) {
+                                setState(() => _bancoId = id);
+                              }
+                            },
+                            icon: Icon(
+                              Icons.grid_view,
+                              color: context.cores.azulClaro,
+                              size: 16,
+                            ),
+                            label: Text(
+                              'Ver todos em grade',
+                              style: TextStyle(
+                                color: context.cores.azulClaro,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+              const SizedBox(height: 10),
+              Campo(
+                'Categoria',
+                SeletorCategoria(
+                  selecionada: _categoria,
+                  onChanged: (categoria) =>
+                      setState(() => _categoria = categoria),
                 ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Campo(
-              'Cartão do lançamento',
-              vm.bancos.isEmpty
-                  ? Text('Cadastre um banco primeiro.',
-                      style: TextStyle(color: context.cores.textoSuave, fontSize: 13))
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            spacing: 8,
-                            children: vm.bancos.map((banco) {
-                              final selecionado = banco.id == _bancoId;
-                              return GestureDetector(
-                                onTap: () =>
-                                    setState(() => _bancoId = banco.id),
-                                child: Container(
+              ),
+              const SizedBox(height: 10),
+              Campo(
+                'Ícone da compra',
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    spacing: 6,
+                    children: [
+                      ...IconesCompra.DISPONIVEIS.map((item) {
+                        final selecionado = item['chave'] == _iconeChave;
+                        return GestureDetector(
+                          onTap: () => setState(() {
+                            _iconeChave = item['chave'] as String;
+                            _iconeManual = true;
+                          }),
+                          child: SizedBox(
+                            width: 60,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 44,
+                                  height: 44,
                                   decoration: BoxDecoration(
                                     color: selecionado
-                                        ? Color(banco.cor)
+                                        ? context.cores.primaria
                                         : context.cores.superficieElevada,
-                                    borderRadius:
-                                        BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(10),
                                     border: Border.all(
                                       color: selecionado
                                           ? context.cores.texto
-                                          : context.cores.texto
-                                              .withOpacity(0.12),
+                                          : context.cores.texto.withValues(
+                                              alpha: 0.12,
+                                            ),
                                       width: 1.5,
                                     ),
                                   ),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 6),
-                                  child: Row(
-                                    children: [
-                                      BancoLogo(
-                                          banco: banco,
-                                          tamanho: 30,
-                                          raio: 8),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        banco.nome,
-                                        style: TextStyle(
-                                          color: selecionado
-                                              ? contrastePara(banco.cor)
-                                              : context.cores.texto,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
+                                  child: Icon(
+                                    item['icone'] as IconData,
+                                    color: context.cores.texto,
+                                    size: 20,
                                   ),
                                 ),
-                              );
-                            }).toList(),
+                                const SizedBox(height: 3),
+                                Text(
+                                  item['label'] as String,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: selecionado
+                                        ? context.cores.texto
+                                        : context.cores.textoSuave,
+                                    fontSize: 10,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  if (_iconeArquivo != null) ...[
+                    Stack(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.file(
+                            File(_iconeArquivo!),
+                            width: 44,
+                            height: 44,
+                            fit: BoxFit.cover,
                           ),
                         ),
-                        TextButton.icon(
-                          onPressed: () async {
-                            final id = await mostrarSeletorBanco(
-                              context,
-                              bancos: vm.bancos,
-                              atual: _bancoId,
-                            );
-                            if (id != null) {
-                              setState(() => _bancoId = id);
-                            }
-                          },
-                          icon: Icon(Icons.grid_view,
-                              color: context.cores.azulClaro,
-                              size: 16),
-                          label: Text('Ver todos em grade',
-                              style: TextStyle(
-                                  color: context.cores.azulClaro,
-                                  fontSize: 13)),
+                        Positioned(
+                          right: 0,
+                          top: 0,
+                          child: GestureDetector(
+                            onTap: () => setState(() {
+                              _iconeArquivo = null;
+                              if (!_tinhaIcone) {
+                                _iconeManual = false;
+                                _iconeChave = IconesCompra.chavePorDescricao(
+                                  _descricao.text,
+                                );
+                              }
+                            }),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: context.cores.perigo,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.close,
+                                color: context.cores.texto,
+                                size: 14,
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),
-            ),
-            const SizedBox(height: 10),
-            Campo(
-              'Categoria',
-              SeletorCategoria(
-                selecionada: _categoria,
-                onChanged: (categoria) =>
-                    setState(() => _categoria = categoria),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Campo(
-              'Ícone da compra',
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  spacing: 6,
-                  children: [
-                    ...IconesCompra.DISPONIVEIS.map((item) {
-                      final selecionado = item['chave'] == _iconeChave;
-                      return GestureDetector(
-                        onTap: () => setState(() {
-                          _iconeChave = item['chave'] as String;
-                          _iconeManual = true;
-                        }),
-                        child: SizedBox(
-                          width: 60,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 44,
-                                height: 44,
-                                decoration: BoxDecoration(
-                                  color: selecionado
-                                      ? context.cores.primaria
-                                      : context.cores.superficieElevada,
-                                  borderRadius:
-                                      BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: selecionado
-                                        ? context.cores.texto
-                                        : context.cores.texto.withOpacity(0.12),
-                                    width: 1.5,
-                                  ),
-                                ),
-                                child: Icon(
-                                  item['icone'] as IconData,
-                                  color: context.cores.texto,
-                                  size: 20,
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                item['label'] as String,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: selecionado
-                                      ? context.cores.texto
-                                      : context.cores.textoSuave,
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }),
+                    const SizedBox(width: 8),
                   ],
-                ),
-              ),
-            ),
-            Row(
-              children: [
-                if (_iconeArquivo != null) ...[
-                  Stack(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: Image.file(
-                          File(_iconeArquivo!),
-                          width: 44,
-                          height: 44,
-                          fit: BoxFit.cover,
-                        ),
+                  const Spacer(),
+                  TextButton.icon(
+                    onPressed: _escolherImagemIcone,
+                    icon: Icon(
+                      Icons.photo_library,
+                      color: context.cores.azulClaro,
+                      size: 16,
+                    ),
+                    label: Text(
+                      'Galeria',
+                      style: TextStyle(
+                        color: context.cores.azulClaro,
+                        fontSize: 13,
                       ),
-                      Positioned(
-                        right: 0,
-                        top: 0,
-                        child: GestureDetector(
-                          onTap: () => setState(() {
-                            _iconeArquivo = null;
-                            if (!_tinhaIcone) {
-                              _iconeManual = false;
-                              _iconeChave = IconesCompra
-                                  .chavePorDescricao(_descricao.text);
-                            }
-                          }),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: context.cores.perigo,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(Icons.close,
-                                color: context.cores.texto, size: 14),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                  const SizedBox(width: 8),
+                  TextButton.icon(
+                    onPressed: () async {
+                      final chave = await mostrarSeletorIcone(
+                        context,
+                        _iconeChave,
+                      );
+                      if (chave != null) {
+                        setState(() {
+                          _iconeChave = chave;
+                          _iconeManual = true;
+                        });
+                      }
+                    },
+                    icon: Icon(
+                      Icons.grid_view,
+                      color: context.cores.azulClaro,
+                      size: 16,
+                    ),
+                    label: Text(
+                      'Ver todos',
+                      style: TextStyle(
+                        color: context.cores.azulClaro,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
                 ],
-                const Spacer(),
-                TextButton.icon(
-                  onPressed: _escolherImagemIcone,
-                  icon: Icon(Icons.photo_library,
-                      color: context.cores.azulClaro, size: 16),
-                  label: Text('Galeria',
-                      style: TextStyle(
-                          color: context.cores.azulClaro, fontSize: 13)),
-                ),
-                TextButton.icon(
-                  onPressed: () async {
-                    final chave =
-                        await mostrarSeletorIcone(context, _iconeChave);
-                    if (chave != null) {
-                      setState(() {
-                        _iconeChave = chave;
-                        _iconeManual = true;
-                      });
-                    }
-                  },
-                  icon: Icon(Icons.grid_view,
-                      color: context.cores.azulClaro, size: 16),
-                  label: Text('Ver todos',
-                      style: TextStyle(
-                          color: context.cores.azulClaro, fontSize: 13)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            CampoMes(
-              valor: _mes,
-              onChanged: (m) => setState(() => _mes = m),
-            ),
+              ),
+              const SizedBox(height: 10),
+              CampoMes(valor: _mes, onChanged: (m) => setState(() => _mes = m)),
             ],
           ),
         ),
@@ -403,8 +441,10 @@ class _EditarCompraDialogState extends State<EditarCompraDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child:
-              Text('Cancelar', style: TextStyle(color: context.cores.textoSuave)),
+          child: Text(
+            'Cancelar',
+            style: TextStyle(color: context.cores.textoSuave),
+          ),
         ),
         TextButton(
           onPressed: vm.bancos.isEmpty || !bancoValido
@@ -457,8 +497,10 @@ class _EditarCompraDialogState extends State<EditarCompraDialog> {
                   }
                   Navigator.of(context).pop();
                 },
-          child: Text('Salvar',
-              style: TextStyle(color: context.cores.azulClaro)),
+          child: Text(
+            'Salvar',
+            style: TextStyle(color: context.cores.azulClaro),
+          ),
         ),
       ],
     );

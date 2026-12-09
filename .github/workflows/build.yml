@@ -6,13 +6,43 @@ on:
       - 'main'
     tags:
       - 'v*'
+  pull_request:
+    branches:
+      - 'main'
+      - 'melhorias-ux'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.7'
+          channel: 'stable'
+          cache: true
+
+      - name: Flutter pub get
+        run: flutter pub get
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
   build:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -66,13 +96,15 @@ jobs:
           exit 1
 
       - name: Prepare artifact
-        run: mv build/app/outputs/flutter-apk/app-arm64-v8a-release.apk fatura-arm64-v8a-release.apk
+        run: |
+          versao=$(sed -n 's/^version:[[:space:]]*\([^+]*\).*/\1/p' pubspec.yaml)
+          mv build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "fatura_v${versao}.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: fatura-arm64-v8a-release
-          path: fatura-arm64-v8a-release.apk
+          path: fatura_v*.apk
           if-no-files-found: error
 
       - name: Notas da release
@@ -99,7 +131,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: fatura-arm64-v8a-release.apk
+          files: fatura_v*.apk
           body_path: /tmp/notas.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

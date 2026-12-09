@@ -71,8 +71,10 @@ class _OpenFinanceScreenState extends State<OpenFinanceScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: context.cores.superficie,
-          title: Text('Aplicar dados simulados?',
-              style: TextStyle(color: context.cores.texto)),
+          title: Text(
+            'Aplicar dados simulados?',
+            style: TextStyle(color: context.cores.texto),
+          ),
           content: Text(
             'As faturas exibidas são apenas do POC e não vêm dos bancos. '
             'Aplicar mesmo assim?',
@@ -81,13 +83,17 @@ class _OpenFinanceScreenState extends State<OpenFinanceScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text('Cancelar',
-                  style: TextStyle(color: context.cores.textoSuave)),
+              child: Text(
+                'Cancelar',
+                style: TextStyle(color: context.cores.textoSuave),
+              ),
             ),
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text('Aplicar',
-                  style: TextStyle(color: context.cores.primaria)),
+              child: Text(
+                'Aplicar',
+                style: TextStyle(color: context.cores.primaria),
+              ),
             ),
           ],
         ),
@@ -171,14 +177,14 @@ class _OpenFinanceScreenState extends State<OpenFinanceScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.amber.withOpacity(0.14),
+                color: Colors.amber.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.amber.withOpacity(0.5)),
+                border: Border.all(color: Colors.amber.withValues(alpha: 0.5)),
               ),
               child: Text(
                 usandoMock
                     ? 'POC com dados simulados. Para usar o backend Pluggy, '
-                        'compile com --dart-define=OPEN_FINANCE_API=https://seu-backend.'
+                          'compile com --dart-define=OPEN_FINANCE_API=https://seu-backend.'
                     : 'POC conectado ao backend: $openFinanceApiBase',
                 style: TextStyle(
                   color: context.cores.texto,
@@ -190,18 +196,12 @@ class _OpenFinanceScreenState extends State<OpenFinanceScreen> {
             const SizedBox(height: 12),
             Text(
               'Mês aberto no app: ${rotuloMesLongo(vm.mesSelecionado)}',
-              style: TextStyle(
-                color: context.cores.textoSuave,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: context.cores.textoSuave, fontSize: 12),
             ),
             const SizedBox(height: 4),
             Text(
               'As faturas serão aplicadas no mês de vencimento de cada uma.',
-              style: TextStyle(
-                color: context.cores.textoSuave,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: context.cores.textoSuave, fontSize: 12),
             ),
             const SizedBox(height: 12),
             if (_carregando)
@@ -288,7 +288,7 @@ class _OpenFinanceScreenState extends State<OpenFinanceScreen> {
       decoration: BoxDecoration(
         color: context.cores.superficie,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: cor.withOpacity(0.35)),
+        border: Border.all(color: cor.withValues(alpha: 0.35)),
       ),
       child: Row(
         children: [
@@ -296,7 +296,7 @@ class _OpenFinanceScreenState extends State<OpenFinanceScreen> {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: cor.withOpacity(0.18),
+              color: cor.withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(Icons.credit_card, color: cor),

@@ -8,13 +8,7 @@ class Campo extends StatefulWidget {
   final FocusNode? focusNode;
   final Widget child;
 
-  const Campo(
-    this.label,
-    this.child, {
-    this.hint,
-    this.focusNode,
-    super.key,
-  });
+  const Campo(this.label, this.child, {this.hint, this.focusNode, super.key});
 
   @override
   State<Campo> createState() => _CampoState();
@@ -43,8 +37,9 @@ class _CampoState extends State<Campo> {
   @override
   Widget build(BuildContext context) {
     final cores = context.watch<TemaProvider>().cores;
-    final titulo =
-        (_focado && widget.hint != null) ? widget.hint! : widget.label;
+    final titulo = (_focado && widget.hint != null)
+        ? widget.hint!
+        : widget.label;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -79,10 +74,7 @@ InputDecoration campoCores(
       fontSize: 12,
       fontWeight: FontWeight.w600,
     ),
-    hintStyle: TextStyle(
-      color: cores.cinza,
-      fontSize: 13,
-    ),
+    hintStyle: TextStyle(color: cores.cinza, fontSize: 13),
     floatingLabelBehavior: FloatingLabelBehavior.auto,
     prefixIcon: prefixIcon,
     filled: true,
@@ -99,7 +91,6 @@ InputDecoration campoCores(
       borderRadius: BorderRadius.circular(14),
       borderSide: BorderSide.none,
     ),
-    contentPadding:
-        const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
   );
 }

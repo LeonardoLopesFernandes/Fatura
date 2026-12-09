@@ -7,6 +7,5 @@ class Grupo {
 
   Grupo(this.banco, this.compras);
 
-  double get subtotal =>
-      compras.fold(0.0, (soma, c) => soma + c.valorTotal);
+  double get subtotal => compras.fold(0.0, (soma, c) => soma + c.valorTotal);
 }

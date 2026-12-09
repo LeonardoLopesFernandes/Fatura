@@ -18,14 +18,14 @@ Future<String?> escolherImagemCortada(
     if (imagem == null) return null;
     if (!context.mounted) return null;
     final bytes = await File(imagem.path).readAsBytes();
+    if (!context.mounted) return null;
     final cortados = await Navigator.of(context).push<Uint8List?>(
-      MaterialPageRoute(
-        builder: (_) => _TelaCorte(imagem: bytes),
-      ),
+      MaterialPageRoute(builder: (_) => _TelaCorte(imagem: bytes)),
     );
     if (cortados == null) return null;
-    final dir =
-        Directory('${(await getApplicationDocumentsDirectory()).path}/$pasta');
+    final dir = Directory(
+      '${(await getApplicationDocumentsDirectory()).path}/$pasta',
+    );
     await dir.create(recursive: true);
     final destino =
         '${dir.path}/${prefixo}_${DateTime.now().microsecondsSinceEpoch}.png';
@@ -62,8 +62,7 @@ class _TelaCorteState extends State<_TelaCorte> {
     setState(() => _salvando = true);
     try {
       final ui.Image bitmap = await _controller.croppedBitmap();
-      final dados =
-          await bitmap.toByteData(format: ui.ImageByteFormat.png);
+      final dados = await bitmap.toByteData(format: ui.ImageByteFormat.png);
       if (!mounted) return;
       Navigator.of(context).pop(dados?.buffer.asUint8List());
     } catch (_) {
@@ -82,8 +81,10 @@ class _TelaCorteState extends State<_TelaCorte> {
           onPressed: () => Navigator.of(context).pop(),
           icon: Icon(Icons.close, color: cores.texto),
         ),
-        title: Text('Ajustar imagem',
-            style: TextStyle(color: cores.texto, fontSize: 17)),
+        title: Text(
+          'Ajustar imagem',
+          style: TextStyle(color: cores.texto, fontSize: 17),
+        ),
         actions: [
           IconButton(
             onPressed: () => _controller.rotateLeft(),
@@ -102,7 +103,7 @@ class _TelaCorteState extends State<_TelaCorte> {
               controller: _controller,
               image: Image.memory(widget.imagem),
               gridColor: cores.primaria,
-              scrimColor: Colors.black.withOpacity(0.6),
+              scrimColor: Colors.black.withValues(alpha: 0.6),
               alwaysShowThirdLines: true,
             ),
           ),
@@ -117,18 +118,25 @@ class _TelaCorteState extends State<_TelaCorte> {
                   backgroundColor: cores.primaria,
                   foregroundColor: cores.texto,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 child: _salvando
                     ? const SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white),
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
                       )
-                    : const Text('Usar imagem',
+                    : const Text(
+                        'Usar imagem',
                         style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold)),
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
               ),
             ),
           ),

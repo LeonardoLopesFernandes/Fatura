@@ -12,11 +12,9 @@ class IconesRecentes {
   static Future<void> registrar(String? chave) async {
     if (chave == null || chave.isEmpty) return;
     final prefs = await SharedPreferences.getInstance();
-    final lista =
-        prefs.getStringList(_chave) ?? <String>[];
+    final lista = prefs.getStringList(_chave) ?? <String>[];
     lista.remove(chave);
     lista.insert(0, chave);
-    await prefs.setStringList(
-        _chave, lista.take(_maximo).toList());
+    await prefs.setStringList(_chave, lista.take(_maximo).toList());
   }
 }

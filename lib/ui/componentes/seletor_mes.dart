@@ -36,26 +36,26 @@ class CampoMes extends StatelessWidget {
         },
         child: Container(
           width: double.infinity,
-          padding:
-              const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           decoration: BoxDecoration(
             color: context.cores.superficieElevada,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Row(
             children: [
-              Icon(Icons.calendar_month,
-                  color: context.cores.textoSuave, size: 18),
+              Icon(
+                Icons.calendar_month,
+                color: context.cores.textoSuave,
+                size: 18,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   rotuloMesLongo(valor),
-                  style: TextStyle(
-                      color: context.cores.texto, fontSize: 16),
+                  style: TextStyle(color: context.cores.texto, fontSize: 16),
                 ),
               ),
-              Icon(Icons.arrow_drop_down,
-                  color: context.cores.textoSuave),
+              Icon(Icons.arrow_drop_down, color: context.cores.textoSuave),
             ],
           ),
         ),
@@ -114,16 +114,14 @@ class _SeletorMesDialogState extends State<_SeletorMesDialog> {
   @override
   Widget build(BuildContext context) {
     final primeiroDia = DateTime(_visivel.ano, _visivel.mes, 1);
-    final diasNoMes =
-        DateTime(_visivel.ano, _visivel.mes + 1, 0).day;
+    final diasNoMes = DateTime(_visivel.ano, _visivel.mes + 1, 0).day;
     final deslocamento = primeiroDia.weekday % 7;
     final totalCelulas = ((deslocamento + diasNoMes + 6) ~/ 7) * 7;
     final hoje = DateTime.now();
 
     return AlertDialog(
       backgroundColor: context.cores.superficie,
-      title: Text('Escolher mês',
-          style: TextStyle(color: context.cores.texto)),
+      title: Text('Escolher mês', style: TextStyle(color: context.cores.texto)),
       content: SizedBox(
         width: double.maxFinite,
         child: Column(
@@ -180,26 +178,27 @@ class _SeletorMesDialogState extends State<_SeletorMesDialog> {
             const SizedBox(height: 8),
             Row(
               children: _diasSemana
-                  .map((dia) => Expanded(
-                        child: Center(
-                          child: Text(
-                            dia,
-                            style: TextStyle(
-                              color: context.cores.textoSuave,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                            ),
+                  .map(
+                    (dia) => Expanded(
+                      child: Center(
+                        child: Text(
+                          dia,
+                          style: TextStyle(
+                            color: context.cores.textoSuave,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                      ))
+                      ),
+                    ),
+                  )
                   .toList(),
             ),
             const SizedBox(height: 4),
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 7,
                 mainAxisSpacing: 2,
                 crossAxisSpacing: 2,
@@ -207,18 +206,19 @@ class _SeletorMesDialogState extends State<_SeletorMesDialog> {
               ),
               itemCount: totalCelulas,
               itemBuilder: (_, i) {
-                if (i < deslocamento ||
-                    i >= deslocamento + diasNoMes) {
+                if (i < deslocamento || i >= deslocamento + diasNoMes) {
                   return const SizedBox.shrink();
                 }
                 final dia = i - deslocamento + 1;
-                final eHoje = hoje.year == _visivel.ano &&
+                final eHoje =
+                    hoje.year == _visivel.ano &&
                     hoje.month == _visivel.mes &&
                     hoje.day == dia;
                 return InkWell(
                   borderRadius: BorderRadius.circular(20),
-                  onTap: () => Navigator.of(context)
-                      .pop(Mes(_visivel.ano, _visivel.mes)),
+                  onTap: () => Navigator.of(
+                    context,
+                  ).pop(Mes(_visivel.ano, _visivel.mes)),
                   child: Container(
                     alignment: Alignment.center,
                     decoration: eHoje
@@ -231,13 +231,10 @@ class _SeletorMesDialogState extends State<_SeletorMesDialog> {
                       '$dia',
                       style: TextStyle(
                         color: eHoje
-                            ? contrastePara(
-                                context.cores.primaria.toARGB32())
+                            ? contrastePara(context.cores.primaria.toARGB32())
                             : context.cores.texto,
                         fontSize: 13,
-                        fontWeight: eHoje
-                            ? FontWeight.bold
-                            : FontWeight.normal,
+                        fontWeight: eHoje ? FontWeight.bold : FontWeight.normal,
                       ),
                     ),
                   ),
@@ -252,13 +249,17 @@ class _SeletorMesDialogState extends State<_SeletorMesDialog> {
           onPressed: () {
             setState(() => _visivel = hojeMes());
           },
-          child: Text('Mês atual',
-              style: TextStyle(color: context.cores.textoSuave)),
+          child: Text(
+            'Mês atual',
+            style: TextStyle(color: context.cores.textoSuave),
+          ),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(_visivel),
-          child: Text('Selecionar',
-              style: TextStyle(color: context.cores.azulClaro)),
+          child: Text(
+            'Selecionar',
+            style: TextStyle(color: context.cores.azulClaro),
+          ),
         ),
       ],
     );
@@ -275,8 +276,7 @@ class _SeletorMesDoAnoDialog extends StatefulWidget {
   });
 
   @override
-  State<_SeletorMesDoAnoDialog> createState() =>
-      _SeletorMesDoAnoDialogState();
+  State<_SeletorMesDoAnoDialog> createState() => _SeletorMesDoAnoDialogState();
 }
 
 class _SeletorMesDoAnoDialogState extends State<_SeletorMesDoAnoDialog> {
@@ -296,8 +296,10 @@ class _SeletorMesDoAnoDialogState extends State<_SeletorMesDoAnoDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       backgroundColor: context.cores.superficie,
-      title: Text('Selecione o mês',
-          style: TextStyle(color: context.cores.texto)),
+      title: Text(
+        'Selecione o mês',
+        style: TextStyle(color: context.cores.texto),
+      ),
       content: SizedBox(
         width: double.maxFinite,
         child: Column(
@@ -308,8 +310,10 @@ class _SeletorMesDoAnoDialogState extends State<_SeletorMesDoAnoDialog> {
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   onPressed: () => _mudarAno(-1),
-                  icon: Icon(Icons.chevron_left,
-                      color: context.cores.textoSuave),
+                  icon: Icon(
+                    Icons.chevron_left,
+                    color: context.cores.textoSuave,
+                  ),
                 ),
                 Expanded(
                   child: Center(
@@ -326,8 +330,10 @@ class _SeletorMesDoAnoDialogState extends State<_SeletorMesDoAnoDialog> {
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   onPressed: () => _mudarAno(1),
-                  icon: Icon(Icons.chevron_right,
-                      color: context.cores.textoSuave),
+                  icon: Icon(
+                    Icons.chevron_right,
+                    color: context.cores.textoSuave,
+                  ),
                 ),
               ],
             ),
@@ -335,8 +341,7 @@ class _SeletorMesDoAnoDialogState extends State<_SeletorMesDoAnoDialog> {
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 3,
                 mainAxisSpacing: 6,
                 crossAxisSpacing: 6,
@@ -348,8 +353,7 @@ class _SeletorMesDoAnoDialogState extends State<_SeletorMesDoAnoDialog> {
                 final selecionado =
                     mes == widget.mesInicial && _ano == widget.anoInicial;
                 return GestureDetector(
-                  onTap: () =>
-                      Navigator.of(context).pop(Mes(_ano, mes)),
+                  onTap: () => Navigator.of(context).pop(Mes(_ano, mes)),
                   child: Container(
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
@@ -360,7 +364,7 @@ class _SeletorMesDoAnoDialogState extends State<_SeletorMesDoAnoDialog> {
                       border: Border.all(
                         color: selecionado
                             ? context.cores.texto
-                            : context.cores.texto.withOpacity(0.1),
+                            : context.cores.texto.withValues(alpha: 0.1),
                         width: selecionado ? 1.5 : 1,
                       ),
                     ),
@@ -368,8 +372,7 @@ class _SeletorMesDoAnoDialogState extends State<_SeletorMesDoAnoDialog> {
                       nomeMes(mes),
                       style: TextStyle(
                         color: selecionado
-                            ? contrastePara(
-                                context.cores.primaria.toARGB32())
+                            ? contrastePara(context.cores.primaria.toARGB32())
                             : context.cores.texto,
                         fontSize: 12,
                         fontWeight: selecionado
@@ -387,8 +390,10 @@ class _SeletorMesDoAnoDialogState extends State<_SeletorMesDoAnoDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text('Cancelar',
-              style: TextStyle(color: context.cores.textoSuave)),
+          child: Text(
+            'Cancelar',
+            style: TextStyle(color: context.cores.textoSuave),
+          ),
         ),
       ],
     );

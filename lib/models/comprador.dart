@@ -12,18 +12,18 @@ class Comprador {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'nome': nome,
-        if (avatarChave != null) 'avatarChave': avatarChave,
-        if (avatarArquivo != null) 'avatarArquivo': avatarArquivo,
-      };
+    'id': id,
+    'nome': nome,
+    if (avatarChave != null) 'avatarChave': avatarChave,
+    if (avatarArquivo != null) 'avatarArquivo': avatarArquivo,
+  };
 
   factory Comprador.fromJson(Map<String, dynamic> json) => Comprador(
-        id: json['id'],
-        nome: json['nome'],
-        avatarChave: json['avatarChave'],
-        avatarArquivo: json['avatarArquivo'],
-      );
+    id: json['id'],
+    nome: json['nome'],
+    avatarChave: json['avatarChave'],
+    avatarArquivo: json['avatarArquivo'],
+  );
 
   Comprador copyWith({
     String? id,

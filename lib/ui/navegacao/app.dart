@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../data/fatura_view_model.dart';
 import '../../ui/tema.dart';
 import '../../ui/temas.dart';
-import '../../ui/componentes/elementos.dart';
 import '../../ui/telas/resumo_tela.dart';
 import '../../ui/telas/devedores_tela.dart';
 import '../../ui/telas/comprador_detalhe_tela.dart';
@@ -18,10 +17,24 @@ import '../../ui/telas/estatisticas_tela.dart';
 Route<dynamic> _rotaAnimada(RouteSettings settings, WidgetBuilder builder) {
   return PageRouteBuilder(
     settings: settings,
-    pageBuilder: (context, animation, secondaryAnimation) =>
-        builder(context),
-    transitionDuration: Duration.zero,
-    reverseTransitionDuration: Duration.zero,
+    pageBuilder: (context, animation, secondaryAnimation) => builder(context),
+    transitionDuration: const Duration(milliseconds: 200),
+    reverseTransitionDuration: const Duration(milliseconds: 160),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curva = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      final deslocamento = Tween<Offset>(
+        begin: const Offset(0, 0.02),
+        end: Offset.zero,
+      ).animate(curva);
+      return FadeTransition(
+        opacity: curva,
+        child: SlideTransition(position: deslocamento, child: child),
+      );
+    },
   );
 }
 
@@ -33,8 +46,7 @@ class AppNavegacao extends StatefulWidget {
 }
 
 class _AppNavegacaoState extends State<AppNavegacao> {
-  final GlobalKey<NavigatorState> _navigatorKey =
-      GlobalKey<NavigatorState>();
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   final List<String> _abas = ['resumo', 'devedores', 'bancos'];
   String _rotaAtual = 'resumo';
   int _indice = 0;
@@ -59,9 +71,12 @@ class _AppNavegacaoState extends State<AppNavegacao> {
   }
 
   void _irParaAba(int i) {
+    if (i != _indice) HapticFeedback.selectionClick();
     setState(() => _indice = i);
-    _navigatorKey.currentState!
-        .pushNamedAndRemoveUntil(_abas[i], (route) => false);
+    _navigatorKey.currentState!.pushNamedAndRemoveUntil(
+      _abas[i],
+      (route) => false,
+    );
   }
 
   void _onMudancaRota(Route<dynamic> route) {
@@ -87,10 +102,14 @@ class _AppNavegacaoState extends State<AppNavegacao> {
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: context.cores.superficie,
-          title: Text('Sair do Faturas?',
-              style: TextStyle(color: context.cores.texto)),
-          content: Text('Deseja sair do aplicativo',
-              style: TextStyle(color: context.cores.textoSuave)),
+          title: Text(
+            'Sair do Faturas?',
+            style: TextStyle(color: context.cores.texto),
+          ),
+          content: Text(
+            'Deseja sair do aplicativo',
+            style: TextStyle(color: context.cores.textoSuave),
+          ),
           actions: [
             ElevatedButton(
               onPressed: () => Navigator.of(ctx).pop(false),
@@ -98,10 +117,10 @@ class _AppNavegacaoState extends State<AppNavegacao> {
                 backgroundColor: context.cores.perigo,
                 foregroundColor: context.cores.texto,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
-              child: Text('NÃO',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              child: Text('NÃO', style: TextStyle(fontWeight: FontWeight.bold)),
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(ctx).pop(true),
@@ -109,10 +128,10 @@ class _AppNavegacaoState extends State<AppNavegacao> {
                 backgroundColor: context.cores.sucesso,
                 foregroundColor: context.cores.texto,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
-              child: Text('SIM',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              child: Text('SIM', style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -205,10 +224,7 @@ class _AppNavegacaoState extends State<AppNavegacao> {
           ),
         );
       case 'configuracoes':
-        return _rotaAnimada(
-          settings,
-          (_) => const ConfiguracoesScreen(),
-        );
+        return _rotaAnimada(settings, (_) => const ConfiguracoesScreen());
       case 'estatisticas':
         return _rotaAnimada(
           settings,
@@ -266,9 +282,7 @@ class _AppNavegacaoState extends State<AppNavegacao> {
           child: Navigator(
             key: _navigatorKey,
             initialRoute: 'resumo',
-            observers: [
-              _Observer(_onMudancaRota),
-            ],
+            observers: [_Observer(_onMudancaRota)],
             onGenerateRoute: _onGenerateRoute,
           ),
         ),
@@ -287,23 +301,43 @@ class _AppNavegacaoState extends State<AppNavegacao> {
                 ),
                 child: NavigationBar(
                   backgroundColor: context.cores.navBar,
-                  indicatorColor: context.cores.primaria.withOpacity(0.25),
+                  indicatorColor: context.cores.primaria.withValues(
+                    alpha: 0.25,
+                  ),
                   selectedIndex: _indice,
                   onDestinationSelected: _irParaAba,
                   destinations: [
                     NavigationDestination(
-                      icon: Icon(Icons.dashboard_outlined, color: context.cores.textoSuave),
-                      selectedIcon: Icon(Icons.dashboard, color: context.cores.texto),
+                      icon: Icon(
+                        Icons.dashboard_outlined,
+                        color: context.cores.textoSuave,
+                      ),
+                      selectedIcon: Icon(
+                        Icons.dashboard,
+                        color: context.cores.texto,
+                      ),
                       label: 'Resumo',
                     ),
                     NavigationDestination(
-                      icon: Icon(Icons.people_outlined, color: context.cores.textoSuave),
-                      selectedIcon: Icon(Icons.people, color: context.cores.texto),
+                      icon: Icon(
+                        Icons.people_outlined,
+                        color: context.cores.textoSuave,
+                      ),
+                      selectedIcon: Icon(
+                        Icons.people,
+                        color: context.cores.texto,
+                      ),
                       label: 'Devedores',
                     ),
                     NavigationDestination(
-                      icon: Icon(Icons.account_balance_outlined, color: context.cores.textoSuave),
-                      selectedIcon: Icon(Icons.account_balance, color: context.cores.texto),
+                      icon: Icon(
+                        Icons.account_balance_outlined,
+                        color: context.cores.textoSuave,
+                      ),
+                      selectedIcon: Icon(
+                        Icons.account_balance,
+                        color: context.cores.texto,
+                      ),
                       label: 'Bancos',
                     ),
                   ],

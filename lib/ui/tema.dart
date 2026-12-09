@@ -5,9 +5,7 @@ import 'temas.dart';
 
 double _canalLuminancia(int c) {
   final s = c / 255.0;
-  return s <= 0.03928
-      ? s / 12.92
-      : pow((s + 0.055) / 1.055, 2.4).toDouble();
+  return s <= 0.03928 ? s / 12.92 : pow((s + 0.055) / 1.055, 2.4).toDouble();
 }
 
 double luminance(int cor) {
@@ -19,9 +17,8 @@ double luminance(int cor) {
       0.0722 * _canalLuminancia(b);
 }
 
-Color contrastePara(int cor) => luminance(cor) > 0.45
-    ? const Color(0xFF0B1226)
-    : const Color(0xFFFFFFFF);
+Color contrastePara(int cor) =>
+    luminance(cor) > 0.45 ? const Color(0xFF0B1226) : const Color(0xFFFFFFFF);
 
 class AppBackground extends StatelessWidget {
   final Widget child;

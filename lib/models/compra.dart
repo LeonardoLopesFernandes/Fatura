@@ -51,8 +51,7 @@ class Compra {
 
   List<Mes> get mesesAtivos {
     final inicio = data.indice();
-    return List.generate(
-        quantidadeParcelas, (i) => Mes.porIndice(inicio + i));
+    return List.generate(quantidadeParcelas, (i) => Mes.porIndice(inicio + i));
   }
 
   double get valorPendente =>
@@ -73,38 +72,37 @@ class Compra {
     String? iconeArquivo,
     String? origemFixaId,
     String? categoria,
-  }) =>
-      Compra(
-        id: id ?? this.id,
-        compradorId: compradorId ?? this.compradorId,
-        bancoId: bancoId ?? this.bancoId,
-        descricao: descricao ?? this.descricao,
-        valorIndividual: valorIndividual ?? this.valorIndividual,
-        quantidadeParcelas: quantidadeParcelas ?? this.quantidadeParcelas,
-        data: data ?? this.data,
-        pagasPorMes: pagasPorMes ?? this.pagasPorMes,
-        iconeChave: iconeChave ?? this.iconeChave,
-        iconeArquivo: iconeArquivo ?? this.iconeArquivo,
-        origemFixaId: origemFixaId ?? this.origemFixaId,
-        categoria: categoria ?? this.categoria,
-      );
+  }) => Compra(
+    id: id ?? this.id,
+    compradorId: compradorId ?? this.compradorId,
+    bancoId: bancoId ?? this.bancoId,
+    descricao: descricao ?? this.descricao,
+    valorIndividual: valorIndividual ?? this.valorIndividual,
+    quantidadeParcelas: quantidadeParcelas ?? this.quantidadeParcelas,
+    data: data ?? this.data,
+    pagasPorMes: pagasPorMes ?? this.pagasPorMes,
+    iconeChave: iconeChave ?? this.iconeChave,
+    iconeArquivo: iconeArquivo ?? this.iconeArquivo,
+    origemFixaId: origemFixaId ?? this.origemFixaId,
+    categoria: categoria ?? this.categoria,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'compradorId': compradorId,
-        'bancoId': bancoId,
-        'descricao': descricao,
-        'valorIndividual': valorIndividual,
-        'quantidadeParcelas': quantidadeParcelas,
-        'ano': data.ano,
-        'mes': data.mes,
-        'pagasPorMes': pagasPorMes.toList(),
-        'paga': paga,
-        if (iconeChave != null) 'iconeChave': iconeChave,
-        if (iconeArquivo != null) 'iconeArquivo': iconeArquivo,
-        if (origemFixaId != null) 'origemFixaId': origemFixaId,
-        if (categoria != null) 'categoria': categoria,
-      };
+    'id': id,
+    'compradorId': compradorId,
+    'bancoId': bancoId,
+    'descricao': descricao,
+    'valorIndividual': valorIndividual,
+    'quantidadeParcelas': quantidadeParcelas,
+    'ano': data.ano,
+    'mes': data.mes,
+    'pagasPorMes': pagasPorMes.toList(),
+    'paga': paga,
+    if (iconeChave != null) 'iconeChave': iconeChave,
+    if (iconeArquivo != null) 'iconeArquivo': iconeArquivo,
+    if (origemFixaId != null) 'origemFixaId': origemFixaId,
+    if (categoria != null) 'categoria': categoria,
+  };
 
   factory Compra.fromJson(Map<String, dynamic> json) {
     Set<int> pagas = {};

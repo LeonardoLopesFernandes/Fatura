@@ -1,4 +1,3 @@
-import 'dart:math';
 import '../models/mes.dart';
 
 const List<String> MESES = [
@@ -18,8 +17,7 @@ const List<String> MESES = [
 
 String nomeMes(int mes) => MESES[mes - 1];
 
-String nomeMesCurto(int mes) =>
-    MESES[mes - 1].substring(0, 3).toUpperCase();
+String nomeMesCurto(int mes) => MESES[mes - 1].substring(0, 3).toUpperCase();
 
 String formatarMoedaAbrev(double valor) {
   if (valor >= 1000) {
@@ -37,8 +35,7 @@ String rotuloMes(Mes data) =>
 
 String rotuloMesLongo(Mes data) => '${nomeMes(data.mes)} ${data.ano}';
 
-String rotuloParcela(int qtd) =>
-    qtd == 1 ? 'Mensal' : 'Parcela 1 de $qtd';
+String rotuloParcela(int qtd) => qtd == 1 ? 'Mensal' : 'Parcela 1 de $qtd';
 
 Mes hojeMes() {
   final agora = DateTime.now();
@@ -81,5 +78,4 @@ double valorDeEntradaBr(String texto) {
   return valor / 100.0;
 }
 
-String limparNome(String nome) =>
-    nome.replaceAll(RegExp(r'[^\w.\-]'), '_');
+String limparNome(String nome) => nome.replaceAll(RegExp(r'[^\w.\-]'), '_');

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'data/fatura_view_model.dart';
 import 'ui/navegacao/app.dart';
@@ -30,27 +31,20 @@ void main() async {
         ChangeNotifierProvider.value(value: tema),
       ],
       child: Consumer<TemaProvider>(
-        builder: (_, temaProv, __) {
+        builder: (_, temaProv, _) {
           final cores = temaProv.cores;
           return MaterialApp(
             debugShowCheckedModeBanner: false,
-            theme: ThemeData(
-              brightness:
-                  cores.claro ? Brightness.light : Brightness.dark,
-              scaffoldBackgroundColor: Colors.transparent,
-              primaryColor: cores.primaria,
-              colorScheme: (cores.claro
-                      ? const ColorScheme.light()
-                      : const ColorScheme.dark())
-                  .copyWith(
-                primary: cores.primaria,
-                surface: cores.superficie,
-                onSurface: cores.texto,
-              ),
-              useMaterial3: true,
-            ),
+            locale: const Locale('pt', 'BR'),
+            supportedLocales: const [Locale('pt', 'BR')],
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            theme: temaPara(cores),
             home: Consumer<TemaProvider>(
-              builder: (_, __, ___) => const AppNavegacao(),
+              builder: (_, _, _) => const AppNavegacao(),
             ),
           );
         },

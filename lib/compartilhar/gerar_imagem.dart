@@ -25,7 +25,9 @@ Future<String?> gerarImagem({
     const int largura = 1080;
     const double escala = 3.0;
     final int alturaLogica =
-        400 + grupos.fold<int>(0, (s, g) => s + 132 + g.compras.length * 100) + 120;
+        400 +
+        grupos.fold<int>(0, (s, g) => s + 132 + g.compras.length * 100) +
+        120;
     // altura por grupo = cardHeight (112 + n*100) + espaçamento 20
 
     final recorder = ui.PictureRecorder();
@@ -119,10 +121,7 @@ Future<String?> gerarImagem({
         textAlign: TextAlign.center,
       );
       tp.layout(maxWidth: diametro);
-      tp.paint(
-        canvas,
-        Offset(cx - tp.width / 2, cy - tp.height / 2),
-      );
+      tp.paint(canvas, Offset(cx - tp.width / 2, cy - tp.height / 2));
     }
 
     Future<ui.Image?> carregarImagemArquivo(String path) async {
@@ -140,8 +139,7 @@ Future<String?> gerarImagem({
       }
     }
 
-    void desenharFotoCompra(
-        ui.Image foto, double boxX, double boxY) {
+    void desenharFotoCompra(ui.Image foto, double boxX, double boxY) {
       const box = 44.0;
       final rrect = RRect.fromRectAndRadius(
         Rect.fromLTWH(boxX, boxY, box, box),
@@ -151,8 +149,7 @@ Future<String?> gerarImagem({
       canvas.clipRRect(rrect);
       canvas.drawImageRect(
         foto,
-        Rect.fromLTWH(
-            0, 0, foto.width.toDouble(), foto.height.toDouble()),
+        Rect.fromLTWH(0, 0, foto.width.toDouble(), foto.height.toDouble()),
         Rect.fromLTWH(boxX, boxY, box, box),
         Paint(),
       );
@@ -181,22 +178,39 @@ Future<String?> gerarImagem({
 
     double y = 60;
 
-    desenhar(nome.toUpperCase(), 60, y, 44, Colors.white,
-        peso: FontWeight.w900);
+    desenhar(
+      nome.toUpperCase(),
+      60,
+      y,
+      44,
+      Colors.white,
+      peso: FontWeight.w900,
+    );
     y += 72;
-    desenhar('FATURA INDIVIDUAL', 60, y, 28, const Color(0xFFA0B0C0),
-        peso: FontWeight.bold);
+    desenhar(
+      'FATURA INDIVIDUAL',
+      60,
+      y,
+      28,
+      const Color(0xFFA0B0C0),
+      peso: FontWeight.bold,
+    );
     y += 60;
-    desenhar(formatarMoeda(fatura), 60, y, 64, Colors.white,
-        peso: FontWeight.bold);
+    desenhar(
+      formatarMoeda(fatura),
+      60,
+      y,
+      64,
+      Colors.white,
+      peso: FontWeight.bold,
+    );
     y += 110;
 
     for (final g in grupos) {
       final banco = g.banco;
       final corBanco = Color(banco.cor);
-      final corBancoBg = corBanco.withOpacity(0.15);
-      final subtotal =
-          g.compras.fold(0.0, (s, c) => s + c.valorIndividual);
+      final corBancoBg = corBanco.withValues(alpha: 0.15);
+      final subtotal = g.compras.fold(0.0, (s, c) => s + c.valorIndividual);
 
       final cardHeight = 112.0 + g.compras.length * 100.0;
       desenharRetangulo(40, y, largura - 80, cardHeight, corBancoBg, 20);
@@ -208,13 +222,30 @@ Future<String?> gerarImagem({
           ? banco.nome.trim().substring(0, 1).toUpperCase()
           : '?';
       desenharAvatarLetra(
-          letra, 60 + avatarD / 2, headerY + avatarD / 2, avatarD, corBanco);
+        letra,
+        60 + avatarD / 2,
+        headerY + avatarD / 2,
+        avatarD,
+        corBanco,
+      );
 
-      desenhar(banco.nome.toUpperCase(), 132, headerY + 8, 22, Colors.white,
-          peso: FontWeight.bold);
-      desenhar(formatarMoeda(subtotal), (largura - 60).toDouble(),
-          headerY + 6, 24, Colors.white,
-          right: true, peso: FontWeight.bold);
+      desenhar(
+        banco.nome.toUpperCase(),
+        132,
+        headerY + 8,
+        22,
+        Colors.white,
+        peso: FontWeight.bold,
+      );
+      desenhar(
+        formatarMoeda(subtotal),
+        (largura - 60).toDouble(),
+        headerY + 6,
+        24,
+        Colors.white,
+        right: true,
+        peso: FontWeight.bold,
+      );
 
       double itemY = headerY + 76;
 
@@ -227,7 +258,13 @@ Future<String?> gerarImagem({
           desenharFotoCompra(foto, 60, itemY + 8);
         } else {
           desenharRetangulo(
-              60, itemY + 8, 44, 44, Colors.white.withOpacity(0.12), 10);
+            60,
+            itemY + 8,
+            44,
+            44,
+            Colors.white.withValues(alpha: 0.12),
+            10,
+          );
           final icone = c.iconeChave != null
               ? IconesCompra.iconePorChave(c.iconeChave)
               : IconesCompra.iconePorDescricao(c.descricao);
@@ -235,11 +272,22 @@ Future<String?> gerarImagem({
         }
 
         desenhar(c.descricao, 118, itemY + 8, 20, const Color(0xFFE0E0E0));
-        desenhar(rotuloParcelaCompra(c, mes), 118, itemY + 36, 15,
-            const Color(0xFFA0B0C0));
-        desenhar(formatarMoeda(c.valorIndividual),
-            (largura - 60).toDouble(), itemY + 28, 20, Colors.white,
-            right: true, peso: FontWeight.w600);
+        desenhar(
+          rotuloParcelaCompra(c, mes),
+          118,
+          itemY + 36,
+          15,
+          const Color(0xFFA0B0C0),
+        );
+        desenhar(
+          formatarMoeda(c.valorIndividual),
+          (largura - 60).toDouble(),
+          itemY + 28,
+          20,
+          Colors.white,
+          right: true,
+          peso: FontWeight.w600,
+        );
 
         itemY += 100;
       }
@@ -254,7 +302,8 @@ Future<String?> gerarImagem({
     );
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     final dir = Directory(
-        '${(await getTemporaryDirectory()).path}/compartilhamento');
+      '${(await getTemporaryDirectory()).path}/compartilhamento',
+    );
     await dir.create(recursive: true);
     final file = File('${dir.path}/compras_${limparNome(nome)}.png');
     await file.writeAsBytes(bytes!.buffer.asUint8List());

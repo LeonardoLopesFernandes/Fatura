@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../data/fatura_view_model.dart';
 import '../../ui/tema.dart';
@@ -27,9 +26,14 @@ class ConfiguracoesScreen extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(),
           icon: Icon(Icons.arrow_back, color: context.cores.textoSuave),
         ),
-        title: Text('Configurações',
-            style: TextStyle(
-                color: context.cores.texto, fontSize: 18, fontWeight: FontWeight.bold)),
+        title: Text(
+          'Configurações',
+          style: TextStyle(
+            color: context.cores.texto,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
       body: AppBackground(
         child: ListView(
@@ -59,28 +63,26 @@ class ConfiguracoesScreen extends StatelessWidget {
             _Item(
               icone: Icons.account_balance,
               titulo: 'Importar faturas dos bancos',
-              subtitulo: 'POC com dados simulados; pronto para o backend Pluggy',
+              subtitulo:
+                  'POC com dados simulados; pronto para o backend Pluggy',
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const OpenFinanceScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const OpenFinanceScreen()),
               ),
             ),
             _Secao('Aparência'),
             ...rotulosTemas.entries.map((e) {
               final nome = e.key;
               final esquema = esquemas[nome]!;
-              final ativo =
-                  context.watch<TemaProvider>().nome == nome;
+              final ativo = context.watch<TemaProvider>().nome == nome;
               return Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 decoration: BoxDecoration(
-                  color: context.cores.superficie.withOpacity(0.5),
+                  color: context.cores.superficie.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: ativo
                         ? esquema.primaria
-                        : context.cores.texto.withOpacity(0.08),
+                        : context.cores.texto.withValues(alpha: 0.08),
                     width: ativo ? 2 : 1,
                   ),
                 ),
@@ -92,7 +94,8 @@ class ConfiguracoesScreen extends StatelessWidget {
                       color: esquema.superficieElevada,
                       shape: BoxShape.circle,
                       border: Border.all(
-                          color: esquema.texto.withOpacity(0.2)),
+                        color: esquema.texto.withValues(alpha: 0.2),
+                      ),
                     ),
                     child: Center(
                       child: Container(
@@ -105,41 +108,45 @@ class ConfiguracoesScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  title: Text('Tema ${e.value}',
-                      style: TextStyle(
-                          color: context.cores.texto, fontSize: 15)),
+                  title: Text(
+                    'Tema ${e.value}',
+                    style: TextStyle(color: context.cores.texto, fontSize: 15),
+                  ),
                   subtitle: Text(
                     nome == 'amoled'
                         ? 'Preto puro, ideal para telas AMOLED'
                         : nome == 'claro'
-                            ? 'Fundo claro para ambientes iluminados'
-                            : 'Fundo escuro padrão',
+                        ? 'Fundo claro para ambientes iluminados'
+                        : 'Fundo escuro padrão',
                     style: TextStyle(
-                        color: context.cores.textoSuave, fontSize: 12),
+                      color: context.cores.textoSuave,
+                      fontSize: 12,
+                    ),
                   ),
                   trailing: ativo
-                      ? Icon(Icons.check_circle,
-                          color: esquema.primaria)
+                      ? Icon(Icons.check_circle, color: esquema.primaria)
                       : null,
-                  onTap: () => context
-                      .read<TemaProvider>()
-                      .definir(nome),
+                  onTap: () => context.read<TemaProvider>().definir(nome),
                 ),
               );
             }),
             _Secao('Lembretes'),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              secondary:
-                  Icon(Icons.notifications_active, color: context.cores.texto),
-              title: Text('Lembretes de fatura',
-                  style: TextStyle(color: context.cores.texto, fontSize: 15)),
+              secondary: Icon(
+                Icons.notifications_active,
+                color: context.cores.texto,
+              ),
+              title: Text(
+                'Lembretes de fatura',
+                style: TextStyle(color: context.cores.texto, fontSize: 15),
+              ),
               subtitle: Text(
                 'Aviso diário e alerta de vencimento dos bancos',
                 style: TextStyle(color: context.cores.textoSuave, fontSize: 12),
               ),
               value: vm.lembretesAtivos,
-              activeColor: context.cores.sucesso,
+              activeThumbColor: context.cores.sucesso,
               onChanged: (valor) {
                 vm.definirLembretesAtivos(valor);
                 agendarLembretes(valor);
@@ -157,7 +164,7 @@ class ConfiguracoesScreen extends StatelessWidget {
                 return Container(
                   margin: const EdgeInsets.only(bottom: 8),
                   decoration: BoxDecoration(
-                    color: context.cores.superficie.withOpacity(0.5),
+                    color: context.cores.superficie.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: ListTile(
@@ -167,19 +174,31 @@ class ConfiguracoesScreen extends StatelessWidget {
                           ? Color(banco.cor)
                           : context.cores.texto,
                     ),
-                    title: Text(fixa.descricao,
-                        style:
-                            TextStyle(color: context.cores.texto, fontSize: 15)),
+                    title: Text(
+                      fixa.descricao,
+                      style: TextStyle(
+                        color: context.cores.texto,
+                        fontSize: 15,
+                      ),
+                    ),
                     subtitle: Text(
                       '${banco?.nome ?? ''} · ${formatarMoeda(fixa.valorIndividual)}/mês',
                       style: TextStyle(
-                          color: context.cores.textoSuave, fontSize: 12),
+                        color: context.cores.textoSuave,
+                        fontSize: 12,
+                      ),
                     ),
                     trailing: IconButton(
                       onPressed: () => _confirmarRemoverFixa(
-                          context, vm, fixa.id, fixa.descricao),
-                      icon: Icon(Icons.delete_outline,
-                          color: context.cores.perigoClaro),
+                        context,
+                        vm,
+                        fixa.id,
+                        fixa.descricao,
+                      ),
+                      icon: Icon(
+                        Icons.delete_outline,
+                        color: context.cores.perigoClaro,
+                      ),
                     ),
                   ),
                 );
@@ -207,8 +226,10 @@ class ConfiguracoesScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.cores.superficie,
-        title: Text('Remover conta fixa?',
-            style: TextStyle(color: context.cores.texto)),
+        title: Text(
+          'Remover conta fixa?',
+          style: TextStyle(color: context.cores.texto),
+        ),
         content: Text(
           '"$descricao" não será mais lançada nos próximos meses. Lançamentos futuros pendentes serão apagados.',
           style: TextStyle(color: context.cores.textoSuave),
@@ -216,15 +237,20 @@ class ConfiguracoesScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('Cancelar', style: TextStyle(color: context.cores.textoSuave)),
+            child: Text(
+              'Cancelar',
+              style: TextStyle(color: context.cores.textoSuave),
+            ),
           ),
           TextButton(
             onPressed: () {
               vm.removerFixa(id);
               Navigator.of(ctx).pop();
             },
-            child: Text('Remover',
-                style: TextStyle(color: context.cores.perigoClaro)),
+            child: Text(
+              'Remover',
+              style: TextStyle(color: context.cores.perigoClaro),
+            ),
           ),
         ],
       ),
@@ -236,8 +262,10 @@ class ConfiguracoesScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.cores.superficie,
-        title: Text('Limpar todos os dados?',
-            style: TextStyle(color: context.cores.texto)),
+        title: Text(
+          'Limpar todos os dados?',
+          style: TextStyle(color: context.cores.texto),
+        ),
         content: Text(
           'Esta ação removerá permanentemente bancos, devedores e compras.',
           style: TextStyle(color: context.cores.textoSuave),
@@ -245,15 +273,20 @@ class ConfiguracoesScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('Cancelar', style: TextStyle(color: context.cores.textoSuave)),
+            child: Text(
+              'Cancelar',
+              style: TextStyle(color: context.cores.textoSuave),
+            ),
           ),
           TextButton(
             onPressed: () {
               vm.limparTudo();
               Navigator.of(ctx).pop();
             },
-            child: Text('Limpar',
-                style: TextStyle(color: context.cores.perigoClaro)),
+            child: Text(
+              'Limpar',
+              style: TextStyle(color: context.cores.perigoClaro),
+            ),
           ),
         ],
       ),
@@ -266,8 +299,7 @@ class ConfiguracoesScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.cores.superficie,
-        title: Text('Faturas',
-            style: TextStyle(color: context.cores.texto)),
+        title: Text('Faturas', style: TextStyle(color: context.cores.texto)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -277,11 +309,15 @@ class ConfiguracoesScreen extends StatelessWidget {
               style: TextStyle(color: context.cores.textoSuave),
             ),
             const SizedBox(height: 8),
-            Text('Versão: $kVersaoApp',
-                style: TextStyle(color: context.cores.texto)),
+            Text(
+              'Versão: $kVersaoApp',
+              style: TextStyle(color: context.cores.texto),
+            ),
             const SizedBox(height: 4),
-            Text('Desenvolvedor: Leonardo Lopes',
-                style: TextStyle(color: context.cores.texto)),
+            Text(
+              'Desenvolvedor: Leonardo Lopes',
+              style: TextStyle(color: context.cores.texto),
+            ),
           ],
         ),
         actions: [
@@ -336,17 +372,20 @@ class _Item extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: context.cores.superficie.withOpacity(0.5),
+        color: context.cores.superficie.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(14),
       ),
       child: ListTile(
         leading: Icon(icone, color: cor ?? context.cores.texto),
-        title: Text(titulo,
-            style: TextStyle(color: cor ?? context.cores.texto, fontSize: 15)),
-        subtitle: Text(subtitulo,
-            style: TextStyle(color: context.cores.textoSuave, fontSize: 12)),
-        trailing: Icon(Icons.chevron_right,
-            color: context.cores.textoSuave),
+        title: Text(
+          titulo,
+          style: TextStyle(color: cor ?? context.cores.texto, fontSize: 15),
+        ),
+        subtitle: Text(
+          subtitulo,
+          style: TextStyle(color: context.cores.textoSuave, fontSize: 12),
+        ),
+        trailing: Icon(Icons.chevron_right, color: context.cores.textoSuave),
         onTap: onTap,
       ),
     );

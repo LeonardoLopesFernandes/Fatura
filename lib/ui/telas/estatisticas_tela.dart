@@ -16,9 +16,7 @@ class EstatisticasScreen extends StatelessWidget {
     final vm = Provider.of<FaturaViewModel>(context);
     final mes = vm.mesSelecionado;
     final meses = List.generate(6, (i) => mes.maisMeses(i - 5));
-    final totais = [
-      for (final m in meses) vm.totalFaturasBrutoNoMes(m)
-    ];
+    final totais = [for (final m in meses) vm.totalFaturasBrutoNoMes(m)];
     final maximo = totais.fold(0.0, (a, b) => a > b ? a : b);
 
     final brutoMes = vm.totalFaturasBrutoNoMes(mes);
@@ -30,8 +28,7 @@ class EstatisticasScreen extends StatelessWidget {
         ? (brutoMes - brutoAnterior) / brutoAnterior * 100
         : null;
     final porCategoria = vm.totaisPorCategoriaNoMes(mes);
-    final anteriorPorCategoria =
-        vm.totaisPorCategoriaNoMes(anteriorMes);
+    final anteriorPorCategoria = vm.totaisPorCategoriaNoMes(anteriorMes);
     final categorias = porCategoria.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
 
@@ -45,9 +42,14 @@ class EstatisticasScreen extends StatelessWidget {
           onPressed: onVoltar,
           icon: Icon(Icons.arrow_back, color: context.cores.texto),
         ),
-        title: Text('Estatísticas',
-            style: TextStyle(
-                color: context.cores.texto, fontSize: 18, fontWeight: FontWeight.bold)),
+        title: Text(
+          'Estatísticas',
+          style: TextStyle(
+            color: context.cores.texto,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(12),
@@ -65,9 +67,11 @@ class EstatisticasScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Container(
               decoration: BoxDecoration(
-                color: context.cores.texto.withOpacity(0.05),
+                color: context.cores.texto.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: context.cores.texto.withOpacity(0.1)),
+                border: Border.all(
+                  color: context.cores.texto.withValues(alpha: 0.1),
+                ),
               ),
               padding: const EdgeInsets.all(10),
               child: SizedBox(
@@ -93,12 +97,13 @@ class EstatisticasScreen extends StatelessWidget {
                               height: maximo <= 0
                                   ? 4
                                   : 4 + 90 * (totais[i] / maximo),
-                              margin: const EdgeInsets.symmetric(
-                                  horizontal: 5),
+                              margin: const EdgeInsets.symmetric(horizontal: 5),
                               decoration: BoxDecoration(
                                 color: meses[i] == mes
                                     ? context.cores.primaria
-                                    : context.cores.texto.withOpacity(0.25),
+                                    : context.cores.texto.withValues(
+                                        alpha: 0.25,
+                                      ),
                                 borderRadius: BorderRadius.circular(5),
                               ),
                             ),
@@ -129,17 +134,26 @@ class EstatisticasScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: _CartaoNumero(
-                      'Total', formatarMoeda(brutoMes), context.cores.primaria),
+                    'Total',
+                    formatarMoeda(brutoMes),
+                    context.cores.primaria,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _CartaoNumero(
-                      'Pago', formatarMoeda(pagoMes), context.cores.sucesso),
+                    'Pago',
+                    formatarMoeda(pagoMes),
+                    context.cores.sucesso,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _CartaoNumero('A receber',
-                      formatarMoeda(pendenteMes), context.cores.perigo),
+                  child: _CartaoNumero(
+                    'A receber',
+                    formatarMoeda(pendenteMes),
+                    context.cores.perigo,
+                  ),
                 ),
               ],
             ),
@@ -147,15 +161,15 @@ class EstatisticasScreen extends StatelessWidget {
             Text(
               variacao == null
                   ? (brutoMes > 0
-                      ? 'Sem base no mês anterior para comparar.'
-                      : 'Nenhuma compra neste mês.')
+                        ? 'Sem base no mês anterior para comparar.'
+                        : 'Nenhuma compra neste mês.')
                   : '${variacao >= 0 ? '+' : ''}${variacao.toStringAsFixed(0)}% em relação a ${rotuloMesLongo(anteriorMes)}',
               style: TextStyle(
                 color: variacao == null
                     ? context.cores.textoSuave
                     : (variacao > 0
-                        ? context.cores.perigoClaro
-                        : context.cores.sucesso),
+                          ? context.cores.perigoClaro
+                          : context.cores.sucesso),
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -168,15 +182,17 @@ class EstatisticasScreen extends StatelessWidget {
             else
               ...vm.bancos.map((banco) {
                 final total = vm.faturaDoBancoBrutoNoMes(banco.id, mes);
-                final fracao =
-                    brutoMes <= 0 ? 0.0 : (total / brutoMes).clamp(0.0, 1.0);
+                final fracao = brutoMes <= 0
+                    ? 0.0
+                    : (total / brutoMes).clamp(0.0, 1.0);
                 return Container(
                   margin: const EdgeInsets.only(bottom: 6),
                   decoration: BoxDecoration(
-                    color: Color(banco.cor).withOpacity(0.12),
+                    color: Color(banco.cor).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                        color: Color(banco.cor).withOpacity(0.3)),
+                      color: Color(banco.cor).withValues(alpha: 0.3),
+                    ),
                   ),
                   padding: const EdgeInsets.all(8),
                   child: Column(
@@ -212,9 +228,12 @@ class EstatisticasScreen extends StatelessWidget {
                         child: LinearProgressIndicator(
                           value: fracao,
                           minHeight: 7,
-                          backgroundColor: context.cores.texto.withOpacity(0.1),
+                          backgroundColor: context.cores.texto.withValues(
+                            alpha: 0.1,
+                          ),
                           valueColor: AlwaysStoppedAnimation<Color>(
-                              Color(banco.cor)),
+                            Color(banco.cor),
+                          ),
                         ),
                       ),
                     ],
@@ -233,10 +252,8 @@ class EstatisticasScreen extends StatelessWidget {
                 final cor = categoria != null
                     ? Color(categoria.cor)
                     : context.cores.textoSuave;
-                final icone =
-                    categoria?.icone ?? Icons.category_outlined;
-                final anteriorCat =
-                    anteriorPorCategoria[entrada.key] ?? 0.0;
+                final icone = categoria?.icone ?? Icons.category_outlined;
+                final anteriorCat = anteriorPorCategoria[entrada.key] ?? 0.0;
                 final variacaoCat = anteriorCat > 0
                     ? (entrada.value - anteriorCat) / anteriorCat * 100
                     : null;
@@ -246,9 +263,9 @@ class EstatisticasScreen extends StatelessWidget {
                 return Container(
                   margin: const EdgeInsets.only(bottom: 6),
                   decoration: BoxDecoration(
-                    color: cor.withOpacity(0.1),
+                    color: cor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: cor.withOpacity(0.28)),
+                    border: Border.all(color: cor.withValues(alpha: 0.28)),
                   ),
                   padding: const EdgeInsets.all(8),
                   child: Column(
@@ -260,7 +277,7 @@ class EstatisticasScreen extends StatelessWidget {
                             width: 28,
                             height: 28,
                             decoration: BoxDecoration(
-                              color: cor.withOpacity(0.18),
+                              color: cor.withValues(alpha: 0.18),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Icon(icone, size: 15, color: cor),
@@ -302,10 +319,10 @@ class EstatisticasScreen extends StatelessWidget {
                         child: LinearProgressIndicator(
                           value: fracao,
                           minHeight: 6,
-                          backgroundColor:
-                              context.cores.texto.withOpacity(0.1),
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(cor),
+                          backgroundColor: context.cores.texto.withValues(
+                            alpha: 0.1,
+                          ),
+                          valueColor: AlwaysStoppedAnimation<Color>(cor),
                         ),
                       ),
                       if (variacaoCat != null) ...[
@@ -350,8 +367,10 @@ class _CartaoNumero extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(rotulo,
-              style: TextStyle(color: context.cores.cinza, fontSize: 11)),
+          Text(
+            rotulo,
+            style: TextStyle(color: context.cores.cinza, fontSize: 11),
+          ),
           const SizedBox(height: 2),
           Text(
             valor,

@@ -28,7 +28,7 @@ class AvatarDevedor extends StatelessWidget {
         width: tamanho,
         height: tamanho,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Icon(
+        errorBuilder: (_, _, _) => Icon(
           Avatares.iconePorChave(comprador.avatarChave),
           color: context.cores.texto,
           size: tamanho * 0.55,

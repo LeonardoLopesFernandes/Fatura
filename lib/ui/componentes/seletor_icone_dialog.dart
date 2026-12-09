@@ -47,7 +47,7 @@ class _SeletorIconeDialogState extends State<_SeletorIconeDialog> {
               border: Border.all(
                 color: selecionado
                     ? context.cores.texto
-                    : context.cores.texto.withOpacity(0.12),
+                    : context.cores.texto.withValues(alpha: 0.12),
                 width: 1.5,
               ),
             ),
@@ -79,14 +79,20 @@ class _SeletorIconeDialogState extends State<_SeletorIconeDialog> {
     final termo = _busca.trim().toLowerCase();
     final itens = termo.isEmpty
         ? IconesCompra.DISPONIVEIS
-        : IconesCompra.DISPONIVEIS.where((item) =>
-            (item['label'] as String).toLowerCase().contains(termo) ||
-            (item['chave'] as String).toLowerCase().contains(termo)).toList();
+        : IconesCompra.DISPONIVEIS
+              .where(
+                (item) =>
+                    (item['label'] as String).toLowerCase().contains(termo) ||
+                    (item['chave'] as String).toLowerCase().contains(termo),
+              )
+              .toList();
 
     return AlertDialog(
       backgroundColor: context.cores.superficie,
-      title: Text('Escolher ícone',
-          style: TextStyle(color: context.cores.texto)),
+      title: Text(
+        'Escolher ícone',
+        style: TextStyle(color: context.cores.texto),
+      ),
       content: SizedBox(
         width: double.maxFinite,
         height: MediaQuery.of(context).size.height * 0.55,
@@ -97,12 +103,17 @@ class _SeletorIconeDialogState extends State<_SeletorIconeDialog> {
               style: TextStyle(color: context.cores.texto, fontSize: 15),
               decoration: InputDecoration(
                 hintText: 'Buscar ícone...',
-                hintStyle: TextStyle(color: context.cores.textoSuave, fontSize: 14),
+                hintStyle: TextStyle(
+                  color: context.cores.textoSuave,
+                  fontSize: 14,
+                ),
                 prefixIcon: Icon(Icons.search, color: context.cores.textoSuave),
                 filled: true,
                 fillColor: context.cores.superficieElevada,
                 contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12, vertical: 10),
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                   borderSide: BorderSide.none,
@@ -113,18 +124,20 @@ class _SeletorIconeDialogState extends State<_SeletorIconeDialog> {
             if (_busca.trim().isEmpty && _recentes.isNotEmpty) ...[
               Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Usados recentemente',
-                    style: TextStyle(
-                        color: context.cores.textoSuave,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold)),
+                child: Text(
+                  'Usados recentemente',
+                  style: TextStyle(
+                    color: context.cores.textoSuave,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
               const SizedBox(height: 6),
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 4,
                   mainAxisSpacing: 8,
                   crossAxisSpacing: 8,
@@ -136,40 +149,43 @@ class _SeletorIconeDialogState extends State<_SeletorIconeDialog> {
                     (e) => e['chave'] == _recentes[i],
                     orElse: () => IconesCompra.DISPONIVEIS.first,
                   );
-                  return _celula(
-                      item, item['chave'] == widget.atual);
+                  return _celula(item, item['chave'] == widget.atual);
                 },
               ),
               const SizedBox(height: 10),
               Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Todos',
-                    style: TextStyle(
-                        color: context.cores.textoSuave,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold)),
+                child: Text(
+                  'Todos',
+                  style: TextStyle(
+                    color: context.cores.textoSuave,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
               const SizedBox(height: 6),
             ],
             Expanded(
               child: itens.isEmpty
                   ? Center(
-                      child: Text('Nenhum ícone encontrado.',
-                          style: TextStyle(color: context.cores.textoSuave)),
+                      child: Text(
+                        'Nenhum ícone encontrado.',
+                        style: TextStyle(color: context.cores.textoSuave),
+                      ),
                     )
                   : GridView.builder(
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 4,
-                        mainAxisSpacing: 8,
-                        crossAxisSpacing: 8,
-                        childAspectRatio: 0.8,
-                      ),
+                            crossAxisCount: 4,
+                            mainAxisSpacing: 8,
+                            crossAxisSpacing: 8,
+                            childAspectRatio: 0.8,
+                          ),
                       itemCount: itens.length,
                       itemBuilder: (_, i) {
                         final item = itens[i];
-                        return _celula(
-                            item, item['chave'] == widget.atual);
+                        return _celula(item, item['chave'] == widget.atual);
                       },
                     ),
             ),
@@ -179,8 +195,10 @@ class _SeletorIconeDialogState extends State<_SeletorIconeDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child:
-              Text('Cancelar', style: TextStyle(color: context.cores.textoSuave)),
+          child: Text(
+            'Cancelar',
+            style: TextStyle(color: context.cores.textoSuave),
+          ),
         ),
       ],
     );

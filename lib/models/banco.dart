@@ -52,28 +52,28 @@ class Banco {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'nome': nome,
-        'cor': cor,
-        if (iconeChave != null) 'iconeChave': iconeChave,
-        if (iconeRes != null) 'iconeRes': iconeRes,
-        if (iconeArquivo != null) 'iconeArquivo': iconeArquivo,
-        if (corDoIcone != null) 'corDoIcone': corDoIcone,
-        if (chavePix != null) 'chavePix': chavePix,
-        if (diaVencimento != null) 'diaVencimento': diaVencimento,
-        if (diaFechamento != null) 'diaFechamento': diaFechamento,
-      };
+    'id': id,
+    'nome': nome,
+    'cor': cor,
+    if (iconeChave != null) 'iconeChave': iconeChave,
+    if (iconeRes != null) 'iconeRes': iconeRes,
+    if (iconeArquivo != null) 'iconeArquivo': iconeArquivo,
+    if (corDoIcone != null) 'corDoIcone': corDoIcone,
+    if (chavePix != null) 'chavePix': chavePix,
+    if (diaVencimento != null) 'diaVencimento': diaVencimento,
+    if (diaFechamento != null) 'diaFechamento': diaFechamento,
+  };
 
   factory Banco.fromJson(Map<String, dynamic> json) => Banco(
-        id: json['id'],
-        nome: json['nome'],
-        cor: json['cor'],
-        iconeChave: json['iconeChave'],
-        iconeRes: json['iconeRes'],
-        iconeArquivo: json['iconeArquivo'],
-        corDoIcone: json['corDoIcone'],
-        chavePix: json['chavePix'],
-        diaVencimento: json['diaVencimento'],
-        diaFechamento: json['diaFechamento'],
-      );
+    id: json['id'],
+    nome: json['nome'],
+    cor: json['cor'],
+    iconeChave: json['iconeChave'],
+    iconeRes: json['iconeRes'],
+    iconeArquivo: json['iconeArquivo'],
+    corDoIcone: json['corDoIcone'],
+    chavePix: json['chavePix'],
+    diaVencimento: json['diaVencimento'],
+    diaFechamento: json['diaFechamento'],
+  );
 }

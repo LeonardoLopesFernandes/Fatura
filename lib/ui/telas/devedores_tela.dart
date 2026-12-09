@@ -43,15 +43,22 @@ class _NovoDevedorSheetState extends State<NovoDevedorSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Novo Devedor',
-              style: TextStyle(
-                  color: context.cores.texto, fontSize: 20, fontWeight: FontWeight.bold)),
+          Text(
+            'Novo Devedor',
+            style: TextStyle(
+              color: context.cores.texto,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           const SizedBox(height: 12),
           TextField(
             controller: _controller,
             style: TextStyle(color: context.cores.texto, fontSize: 16),
-            decoration: campoCores('Nome do devedor',
-                hint: 'Ex.: Carlos, Ana…'),
+            decoration: campoCores(
+              'Nome do devedor',
+              hint: 'Ex.: Carlos, Ana…',
+            ),
             textCapitalization: TextCapitalization.words,
             onSubmitted: (_) => _confirmar(vm, context),
           ),
@@ -65,10 +72,13 @@ class _NovoDevedorSheetState extends State<NovoDevedorSheet> {
                 backgroundColor: context.cores.primaria,
                 foregroundColor: context.cores.texto,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
-              child: Text('Adicionar',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              child: Text(
+                'Adicionar',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
             ),
           ),
         ],
@@ -109,8 +119,7 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
     super.dispose();
   }
 
-  Future<void> _escolherFoto(
-      FaturaViewModel vm, Comprador comprador) async {
+  Future<void> _escolherFoto(FaturaViewModel vm, Comprador comprador) async {
     final destino = await escolherImagemCortada(
       context,
       pasta: 'avatares',
@@ -120,8 +129,11 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
     vm.atualizarComprador(comprador.id, avatarArquivo: destino);
   }
 
-  void _mostrarAvatar(BuildContext context, FaturaViewModel vm,
-      Comprador comprador) {
+  void _mostrarAvatar(
+    BuildContext context,
+    FaturaViewModel vm,
+    Comprador comprador,
+  ) {
     showModalBottomSheet(
       context: context,
       backgroundColor: context.cores.superficie,
@@ -131,11 +143,14 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Avatar de ${comprador.nome}',
-                style: TextStyle(
-                    color: context.cores.texto,
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'Avatar de ${comprador.nome}',
+              style: TextStyle(
+                color: context.cores.texto,
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             const SizedBox(height: 10),
             Row(
               children: [
@@ -145,15 +160,22 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
                       Navigator.of(sheetContext).pop();
                       await _escolherFoto(vm, comprador);
                     },
-                    icon: Icon(Icons.photo_library,
-                        color: context.cores.texto, size: 18),
-                    label: Text('Galeria',
-                        style: TextStyle(color: context.cores.texto)),
+                    icon: Icon(
+                      Icons.photo_library,
+                      color: context.cores.texto,
+                      size: 18,
+                    ),
+                    label: Text(
+                      'Galeria',
+                      style: TextStyle(color: context.cores.texto),
+                    ),
                     style: OutlinedButton.styleFrom(
                       side: BorderSide(
-                          color: context.cores.texto.withOpacity(0.3)),
+                        color: context.cores.texto.withValues(alpha: 0.3),
+                      ),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ),
@@ -162,19 +184,24 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
                   child: OutlinedButton.icon(
                     onPressed: () {
                       Navigator.of(sheetContext).pop();
-                      vm.atualizarComprador(comprador.id,
-                          limparAvatar: true);
+                      vm.atualizarComprador(comprador.id, limparAvatar: true);
                     },
-                    icon: Icon(Icons.delete_outline,
-                        color: context.cores.perigoClaro, size: 18),
-                    label: Text('Remover',
-                        style: TextStyle(
-                            color: context.cores.perigoClaro)),
+                    icon: Icon(
+                      Icons.delete_outline,
+                      color: context.cores.perigoClaro,
+                      size: 18,
+                    ),
+                    label: Text(
+                      'Remover',
+                      style: TextStyle(color: context.cores.perigoClaro),
+                    ),
                     style: OutlinedButton.styleFrom(
                       side: BorderSide(
-                          color: context.cores.texto.withOpacity(0.3)),
+                        color: context.cores.texto.withValues(alpha: 0.3),
+                      ),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ),
@@ -184,8 +211,7 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 4,
                 mainAxisSpacing: 8,
                 crossAxisSpacing: 8,
@@ -194,13 +220,14 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
               itemCount: Avatares.DISPONIVEIS.length,
               itemBuilder: (_, i) {
                 final item = Avatares.DISPONIVEIS[i];
-                final selecionado =
-                    item['chave'] == comprador.avatarChave;
+                final selecionado = item['chave'] == comprador.avatarChave;
                 return GestureDetector(
                   onTap: () {
                     Navigator.of(sheetContext).pop();
-                    vm.atualizarComprador(comprador.id,
-                        avatarChave: item['chave'] as String);
+                    vm.atualizarComprador(
+                      comprador.id,
+                      avatarChave: item['chave'] as String,
+                    );
                   },
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -216,7 +243,7 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
                           border: Border.all(
                             color: selecionado
                                 ? context.cores.texto
-                                : context.cores.texto.withOpacity(0.12),
+                                : context.cores.texto.withValues(alpha: 0.12),
                             width: 1.5,
                           ),
                         ),
@@ -257,47 +284,54 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
     final compradores = termo.isEmpty
         ? vm.compradores
         : vm.compradores
-            .where((c) => c.nome.toLowerCase().contains(termo))
-            .toList();
+              .where((c) => c.nome.toLowerCase().contains(termo))
+              .toList();
     return Column(
       children: [
         Padding(
-          padding:
-              const EdgeInsets.only(left: 12, right: 12, top: 4, bottom: 6),
+          padding: const EdgeInsets.only(
+            left: 12,
+            right: 12,
+            top: 4,
+            bottom: 6,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   Expanded(
-                    child: Text('Devedores',
-                        style: TextStyle(
-                            color: context.cores.texto,
-                            fontSize: 28,
-                            fontWeight: FontWeight.w800)),
+                    child: Text(
+                      'Devedores',
+                      style: TextStyle(
+                        color: context.cores.texto,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
                   _menuVisualizacao(context, vm),
                   IconButton(
                     onPressed: widget.onConfiguracoes,
-                    icon: Icon(Icons.settings,
-                        color: context.cores.textoSuave),
+                    icon: Icon(Icons.settings, color: context.cores.textoSuave),
                   ),
                 ],
               ),
               const SizedBox(height: 4),
               Text(
                 'Cadastre quem usa o cartão e consulte as faturas individuais.',
-                style: TextStyle(color: context.cores.texto.withOpacity(0.6), fontSize: 14),
+                style: TextStyle(
+                  color: context.cores.texto.withValues(alpha: 0.6),
+                  fontSize: 14,
+                ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: _filtro,
                 onChanged: (_) => setState(() {}),
                 style: TextStyle(color: context.cores.texto, fontSize: 16),
-                decoration: campoCores('', hint: 'Buscar devedor')
-                    .copyWith(
-                  prefixIcon:
-                      Icon(Icons.search, color: context.cores.cinza),
+                decoration: campoCores('', hint: 'Buscar devedor').copyWith(
+                  prefixIcon: Icon(Icons.search, color: context.cores.cinza),
                 ),
               ),
             ],
@@ -312,13 +346,14 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
                         : 'Nenhum devedor encontrado.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                        color: context.cores.texto.withOpacity(0.54),
-                        fontSize: 14),
+                      color: context.cores.texto.withValues(alpha: 0.54),
+                      fontSize: 14,
+                    ),
                   ),
                 )
               : vm.modoDevedores.ehGrade
-                  ? _grade(context, vm, compradores)
-                  : _lista(context, vm, compradores),
+              ? _grade(context, vm, compradores)
+              : _lista(context, vm, compradores),
         ),
         Padding(
           padding: const EdgeInsets.all(12),
@@ -335,16 +370,18 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
                 backgroundColor: context.cores.primaria,
                 foregroundColor: context.cores.texto,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.add),
                   SizedBox(width: 8),
-                  Text('Novo Devedor',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  Text(
+                    'Novo Devedor',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
                 ],
               ),
             ),
@@ -358,8 +395,7 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
     return PopupMenuButton<ModoVisualizacao>(
       tooltip: 'Visualização',
       color: context.cores.superficieElevada,
-      icon: Icon(vm.modoDevedores.icone,
-          color: context.cores.textoSuave),
+      icon: Icon(vm.modoDevedores.icone, color: context.cores.textoSuave),
       onSelected: vm.definirModoDevedores,
       itemBuilder: (_) => ModoVisualizacao.values.map((modo) {
         final ativo = modo == vm.modoDevedores;
@@ -378,13 +414,11 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
               Expanded(
                 child: Text(
                   modo.rotulo,
-                  style: TextStyle(
-                      color: context.cores.texto, fontSize: 13),
+                  style: TextStyle(color: context.cores.texto, fontSize: 13),
                 ),
               ),
               if (ativo)
-                Icon(Icons.check,
-                    size: 16, color: context.cores.primaria),
+                Icon(Icons.check, size: 16, color: context.cores.primaria),
             ],
           ),
         );
@@ -398,10 +432,9 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
     List<Comprador> compradores,
   ) {
     return ListView.separated(
-      padding:
-          const EdgeInsets.only(left: 12, right: 12, top: 4, bottom: 12),
+      padding: const EdgeInsets.only(left: 12, right: 12, top: 4, bottom: 12),
       itemCount: compradores.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) =>
           _cardLista(context, vm, compradores[index]),
     );
@@ -413,10 +446,11 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
     Comprador comprador,
   ) {
     final banco = vm.bancoPrincipalDoComprador(comprador.id);
-    final corBanco =
-        banco != null ? Color(banco.cor) : context.cores.primaria;
+    final corBanco = banco != null ? Color(banco.cor) : context.cores.primaria;
     final fundo = Color.alphaBlend(
-        corBanco.withOpacity(0.28), context.cores.superficie);
+      corBanco.withValues(alpha: 0.28),
+      context.cores.superficie,
+    );
     final totalCompras = vm.comprasDoComprador(comprador.id).length;
     final fatura = vm.faturaDoComprador(comprador.id);
     return GestureDetector(
@@ -460,8 +494,9 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        color: context.cores.textoFraco,
-                        fontSize: 12),
+                      color: context.cores.textoFraco,
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ),
@@ -471,8 +506,7 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
                 color: corBanco,
                 borderRadius: BorderRadius.circular(20),
               ),
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               child: Text(
                 formatarMoeda(fatura),
                 style: TextStyle(
@@ -488,11 +522,12 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
               tooltip: 'Cobrança individual',
-              icon: const Icon(Icons.pix,
-                  color: Color(0xFF4DB6AC), size: 18),
+              icon: const Icon(Icons.pix, color: Color(0xFF4DB6AC), size: 18),
             ),
-            Icon(Icons.chevron_right,
-                color: context.cores.texto.withOpacity(0.38)),
+            Icon(
+              Icons.chevron_right,
+              color: context.cores.texto.withValues(alpha: 0.38),
+            ),
           ],
         ),
       ),
@@ -509,8 +544,7 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
         ? 1.5
         : (modo == ModoVisualizacao.gradeImagem ? 0.85 : 0.95);
     return GridView.builder(
-      padding:
-          const EdgeInsets.only(left: 12, right: 12, top: 4, bottom: 12),
+      padding: const EdgeInsets.only(left: 12, right: 12, top: 4, bottom: 12),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         mainAxisSpacing: 8,
@@ -530,10 +564,11 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
   ) {
     final modo = vm.modoDevedores;
     final banco = vm.bancoPrincipalDoComprador(comprador.id);
-    final corBanco =
-        banco != null ? Color(banco.cor) : context.cores.primaria;
+    final corBanco = banco != null ? Color(banco.cor) : context.cores.primaria;
     final fundo = Color.alphaBlend(
-        corBanco.withOpacity(0.22), context.cores.superficie);
+      corBanco.withValues(alpha: 0.22),
+      context.cores.superficie,
+    );
     final fatura = vm.faturaDoComprador(comprador.id);
     final totalCompras = vm.comprasDoComprador(comprador.id).length;
     return GestureDetector(
@@ -543,8 +578,9 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
         decoration: BoxDecoration(
           color: fundo,
           borderRadius: BorderRadius.circular(18),
-          border:
-              Border.all(color: context.cores.texto.withOpacity(0.06)),
+          border: Border.all(
+            color: context.cores.texto.withValues(alpha: 0.06),
+          ),
         ),
         padding: const EdgeInsets.all(10),
         child: Column(
@@ -577,8 +613,7 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
                 '$totalCompras compra(s)${banco != null ? ' · ${banco.nome}' : ''}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    color: context.cores.textoFraco, fontSize: 10),
+                style: TextStyle(color: context.cores.textoFraco, fontSize: 10),
               ),
               const Spacer(),
               Row(
@@ -601,8 +636,11 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
                     onTap: () => _cobrar(context, vm, comprador),
                     child: const Padding(
                       padding: EdgeInsets.all(4),
-                      child: Icon(Icons.pix,
-                          color: Color(0xFF4DB6AC), size: 17),
+                      child: Icon(
+                        Icons.pix,
+                        color: Color(0xFF4DB6AC),
+                        size: 17,
+                      ),
                     ),
                   ),
                 ],
@@ -622,8 +660,7 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
               const SizedBox(height: 2),
               Text(
                 formatarMoeda(fatura),
-                style: TextStyle(
-                    color: context.cores.textoSuave, fontSize: 10),
+                style: TextStyle(color: context.cores.textoSuave, fontSize: 10),
               ),
             ],
           ],
@@ -632,14 +669,11 @@ class _DevedoresScreenState extends State<DevedoresScreen> {
     );
   }
 
-  void _cobrar(
-    BuildContext context,
-    FaturaViewModel vm,
-    Comprador comprador,
-  ) {
+  void _cobrar(BuildContext context, FaturaViewModel vm, Comprador comprador) {
     final mes = vm.mesSelecionado;
     final grupos = vm.agruparPorBanco(
-        vm.comprasDoCompradorNoMes(comprador.id, mes));
+      vm.comprasDoCompradorNoMes(comprador.id, mes),
+    );
     final valor = vm.faturaDoCompradorNoMes(comprador.id, mes);
     mostrarCobrancaIndividual(
       context,

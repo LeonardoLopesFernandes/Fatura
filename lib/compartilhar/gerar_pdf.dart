@@ -12,10 +12,10 @@ import '../../data/icones_compra.dart';
 import '../../util/formatadores.dart';
 
 PdfColor _misturar(PdfColor base, PdfColor sobre, double t) => PdfColor(
-      base.red + (sobre.red - base.red) * t,
-      base.green + (sobre.green - base.green) * t,
-      base.blue + (sobre.blue - base.blue) * t,
-    );
+  base.red + (sobre.red - base.red) * t,
+  base.green + (sobre.green - base.green) * t,
+  base.blue + (sobre.blue - base.blue) * t,
+);
 
 String _rotuloParcelaPdf(Compra c, Mes? mes) {
   if (c.quantidadeParcelas <= 1) return 'Mensal';
@@ -42,13 +42,11 @@ Future<Uint8List?> _iconePng(IconData icone) async {
       textDirection: TextDirection.ltr,
     );
     tp.layout();
-    tp.paint(
-      canvas,
-      Offset((size - tp.width) / 2, (size - tp.height) / 2),
+    tp.paint(canvas, Offset((size - tp.width) / 2, (size - tp.height) / 2));
+    final img = await recorder.endRecording().toImage(
+      size.toInt(),
+      size.toInt(),
     );
-    final img = await recorder
-        .endRecording()
-        .toImage(size.toInt(), size.toInt());
     final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
     return bytes?.buffer.asUint8List();
   } catch (_) {
@@ -110,11 +108,7 @@ Future<String?> gerarPdf({
             borderRadius: pw.BorderRadius.circular(8),
           ),
           padding: pw.EdgeInsets.all(4),
-          child: pw.Image(
-            pw.MemoryImage(icones[c.id]!),
-            width: 22,
-            height: 22,
-          ),
+          child: pw.Image(pw.MemoryImage(icones[c.id]!), width: 22, height: 22),
         );
       }
       return pw.Container(
@@ -138,6 +132,7 @@ Future<String?> gerarPdf({
         ),
       );
     }
+
     final doc = pw.Document();
     final fundo = PdfColor.fromInt(0xFF0D1B2A);
     final corTitulo = PdfColor.fromInt(0xFFA0B0C0);
@@ -160,127 +155,163 @@ Future<String?> gerarPdf({
         ),
         build: (_) {
           final widgets = <pw.Widget>[];
-          
-          widgets.add(pw.Text(nome.toUpperCase(),
+
+          widgets.add(
+            pw.Text(
+              nome.toUpperCase(),
               style: pw.TextStyle(
-                  color: PdfColors.white,
-                  fontSize: 24,
-                  fontWeight: pw.FontWeight.bold)));
+                color: PdfColors.white,
+                fontSize: 24,
+                fontWeight: pw.FontWeight.bold,
+              ),
+            ),
+          );
           widgets.add(pw.SizedBox(height: 4));
-          widgets.add(pw.Text('FATURA INDIVIDUAL',
+          widgets.add(
+            pw.Text(
+              'FATURA INDIVIDUAL',
               style: pw.TextStyle(
-                  color: corTitulo,
-                  fontSize: 12,
-                  fontWeight: pw.FontWeight.bold)));
+                color: corTitulo,
+                fontSize: 12,
+                fontWeight: pw.FontWeight.bold,
+              ),
+            ),
+          );
           widgets.add(pw.SizedBox(height: 8));
-          widgets.add(pw.Text(formatarMoeda(fatura),
+          widgets.add(
+            pw.Text(
+              formatarMoeda(fatura),
               style: pw.TextStyle(
-                  color: PdfColors.white,
-                  fontSize: 28,
-                  fontWeight: pw.FontWeight.bold)));
+                color: PdfColors.white,
+                fontSize: 28,
+                fontWeight: pw.FontWeight.bold,
+              ),
+            ),
+          );
           widgets.add(pw.SizedBox(height: 24));
 
           for (final g in grupos) {
             final bancoCor = PdfColor.fromInt(g.banco.cor);
-            final subtotal =
-                g.compras.fold(0.0, (s, c) => s + c.valorIndividual);
+            final subtotal = g.compras.fold(
+              0.0,
+              (s, c) => s + c.valorIndividual,
+            );
             final cardBg = _misturar(fundo, bancoCor, 0.15);
             final brilho = _misturar(fundo, bancoCor, 0.35);
 
-            widgets.add(pw.Padding(
-              padding: pw.EdgeInsets.symmetric(horizontal: 24),
-              child: pw.Container(
-              decoration: pw.BoxDecoration(
-                color: brilho,
-                borderRadius: pw.BorderRadius.circular(14),
-              ),
-              padding: pw.EdgeInsets.all(2),
-              child: pw.Container(
-              padding: pw.EdgeInsets.all(16),
-              decoration: pw.BoxDecoration(
-                color: cardBg,
-                borderRadius: pw.BorderRadius.circular(12),
-                border: pw.Border.all(color: bancoCor, width: 1.5),
-              ),
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Row(
-                    children: [
-                      pw.Container(
-                        width: 32,
-                        height: 32,
-                        decoration: const pw.BoxDecoration(
-                          color: PdfColors.white,
-                          shape: pw.BoxShape.circle,
-                        ),
-                        child: pw.Center(
-                          child: pw.Text(
-                            g.banco.nome.trim().isNotEmpty
-                                ? g.banco.nome.trim().substring(0, 1).toUpperCase()
-                                : '?',
-                            style: pw.TextStyle(
-                              color: bancoCor,
-                              fontSize: 16,
-                              fontWeight: pw.FontWeight.bold,
+            widgets.add(
+              pw.Padding(
+                padding: pw.EdgeInsets.symmetric(horizontal: 24),
+                child: pw.Container(
+                  decoration: pw.BoxDecoration(
+                    color: brilho,
+                    borderRadius: pw.BorderRadius.circular(14),
+                  ),
+                  padding: pw.EdgeInsets.all(2),
+                  child: pw.Container(
+                    padding: pw.EdgeInsets.all(16),
+                    decoration: pw.BoxDecoration(
+                      color: cardBg,
+                      borderRadius: pw.BorderRadius.circular(12),
+                      border: pw.Border.all(color: bancoCor, width: 1.5),
+                    ),
+                    child: pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        pw.Row(
+                          children: [
+                            pw.Container(
+                              width: 32,
+                              height: 32,
+                              decoration: const pw.BoxDecoration(
+                                color: PdfColors.white,
+                                shape: pw.BoxShape.circle,
+                              ),
+                              child: pw.Center(
+                                child: pw.Text(
+                                  g.banco.nome.trim().isNotEmpty
+                                      ? g.banco.nome
+                                            .trim()
+                                            .substring(0, 1)
+                                            .toUpperCase()
+                                      : '?',
+                                  style: pw.TextStyle(
+                                    color: bancoCor,
+                                    fontSize: 16,
+                                    fontWeight: pw.FontWeight.bold,
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                      ),
-                      pw.SizedBox(width: 8),
-                      pw.Expanded(
-                        child: pw.Text(g.banco.nome.toUpperCase(),
-                            style: pw.TextStyle(
+                            pw.SizedBox(width: 8),
+                            pw.Expanded(
+                              child: pw.Text(
+                                g.banco.nome.toUpperCase(),
+                                style: pw.TextStyle(
+                                  color: PdfColors.white,
+                                  fontSize: 14,
+                                  fontWeight: pw.FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            pw.Text(
+                              formatarMoeda(subtotal),
+                              style: pw.TextStyle(
                                 color: PdfColors.white,
                                 fontSize: 14,
-                                fontWeight: pw.FontWeight.bold)),
-                      ),
-                      pw.Text(formatarMoeda(subtotal),
-                          style: pw.TextStyle(
-                              color: PdfColors.white,
-                              fontSize: 14,
-                              fontWeight: pw.FontWeight.bold)),
-                    ],
-                  ),
-                  pw.SizedBox(height: 12),
-                  for (final c in g.compras)
-                    pw.Padding(
-                      padding: pw.EdgeInsets.only(bottom: 12),
-                      child: pw.Row(
-                        crossAxisAlignment:
-                            pw.CrossAxisAlignment.center,
-                        children: [
-                          iconeCompra(c, bancoCor),
-                          pw.SizedBox(width: 10),
-                          pw.Expanded(
-                            child: pw.Column(
-                              crossAxisAlignment:
-                                  pw.CrossAxisAlignment.start,
+                                fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                        pw.SizedBox(height: 12),
+                        for (final c in g.compras)
+                          pw.Padding(
+                            padding: pw.EdgeInsets.only(bottom: 12),
+                            child: pw.Row(
+                              crossAxisAlignment: pw.CrossAxisAlignment.center,
                               children: [
-                                pw.Text(c.descricao,
-                                    style: pw.TextStyle(
-                                        color: corTexto,
-                                        fontSize: 12)),
-                                pw.Text(_rotuloParcelaPdf(c, mes),
-                                    style: pw.TextStyle(
-                                        color: corTitulo,
-                                        fontSize: 9)),
+                                iconeCompra(c, bancoCor),
+                                pw.SizedBox(width: 10),
+                                pw.Expanded(
+                                  child: pw.Column(
+                                    crossAxisAlignment:
+                                        pw.CrossAxisAlignment.start,
+                                    children: [
+                                      pw.Text(
+                                        c.descricao,
+                                        style: pw.TextStyle(
+                                          color: corTexto,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                      pw.Text(
+                                        _rotuloParcelaPdf(c, mes),
+                                        style: pw.TextStyle(
+                                          color: corTitulo,
+                                          fontSize: 9,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                pw.Text(
+                                  formatarMoeda(c.valorIndividual),
+                                  style: pw.TextStyle(
+                                    color: PdfColors.white,
+                                    fontSize: 12,
+                                    fontWeight: pw.FontWeight.bold,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
-                          pw.Text(formatarMoeda(c.valorIndividual),
-                              style: pw.TextStyle(
-                                  color: PdfColors.white,
-                                  fontSize: 12,
-                                  fontWeight: pw.FontWeight.bold)),
-                        ],
-                      ),
+                      ],
                     ),
-                ],
+                  ),
+                ),
               ),
-              ),
-              ),
-            ));
+            );
             widgets.add(pw.SizedBox(height: 16));
           }
 
@@ -290,7 +321,8 @@ Future<String?> gerarPdf({
     );
 
     final dir = Directory(
-        '${(await getTemporaryDirectory()).path}/compartilhamento');
+      '${(await getTemporaryDirectory()).path}/compartilhamento',
+    );
     await dir.create(recursive: true);
     final file = File('${dir.path}/compras_${limparNome(nome)}.pdf');
     await file.writeAsBytes(await doc.save());

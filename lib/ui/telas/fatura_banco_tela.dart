@@ -32,8 +32,10 @@ class _FaturaBancoScreenState extends State<FaturaBancoScreen> {
   void initState() {
     super.initState();
     final vm = Provider.of<FaturaViewModel>(context, listen: false);
-    final faturaAtual =
-        vm.faturaInformadaDoBancoNoMes(widget.bancoId, widget.mes);
+    final faturaAtual = vm.faturaInformadaDoBancoNoMes(
+      widget.bancoId,
+      widget.mes,
+    );
     _valor.text = faturaAtual > 0 ? formatarMoeda(faturaAtual) : '';
   }
 
@@ -54,18 +56,20 @@ class _FaturaBancoScreenState extends State<FaturaBancoScreen> {
       return Scaffold(backgroundColor: context.cores.gradienteA);
     }
 
-    final faturaAtual =
-        vm.faturaInformadaDoBancoNoMes(widget.bancoId, widget.mes);
-    final devedores =
-        vm.faturaDoBancoBrutoNoMes(widget.bancoId, widget.mes);
-    final devedoresPendentes =
-        vm.faturaDoBancoNoMes(widget.bancoId, widget.mes);
+    final faturaAtual = vm.faturaInformadaDoBancoNoMes(
+      widget.bancoId,
+      widget.mes,
+    );
+    final devedores = vm.faturaDoBancoBrutoNoMes(widget.bancoId, widget.mes);
+    final devedoresPendentes = vm.faturaDoBancoNoMes(
+      widget.bancoId,
+      widget.mes,
+    );
     final diferenca = faturaAtual - devedores;
     final restante = faturaAtual > 0
         ? (diferenca > 0 ? diferenca : 0.0)
         : devedoresPendentes;
-    final excedente =
-        faturaAtual > 0 && diferenca < 0 ? -diferenca : 0.0;
+    final excedente = faturaAtual > 0 && diferenca < 0 ? -diferenca : 0.0;
     final status = vm.statusFatura(widget.bancoId, widget.mes);
     final paga = vm.faturaPagaNoMes(widget.bancoId, widget.mes);
 
@@ -79,9 +83,14 @@ class _FaturaBancoScreenState extends State<FaturaBancoScreen> {
           onPressed: widget.onVoltar,
           icon: Icon(Icons.close, color: context.cores.textoSuave),
         ),
-        title: Text('Fatura do ${banco.nome}',
-            style: TextStyle(
-                color: context.cores.texto, fontSize: 18, fontWeight: FontWeight.bold)),
+        title: Text(
+          'Fatura do ${banco.nome}',
+          style: TextStyle(
+            color: context.cores.texto,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(14),
@@ -93,10 +102,11 @@ class _FaturaBancoScreenState extends State<FaturaBancoScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: context.cores.superficie.withOpacity(0.55),
+                color: context.cores.superficie.withValues(alpha: 0.55),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                    color: context.cores.texto.withOpacity(0.08)),
+                  color: context.cores.texto.withValues(alpha: 0.08),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,14 +116,12 @@ class _FaturaBancoScreenState extends State<FaturaBancoScreen> {
                       _pill(context, status),
                       const Spacer(),
                       if (banco.diaFechamento != null)
-                        _infoData(context, 'Fecha',
-                            banco.diaFechamento!),
+                        _infoData(context, 'Fecha', banco.diaFechamento!),
                       if (banco.diaFechamento != null &&
                           banco.diaVencimento != null)
                         const SizedBox(width: 12),
                       if (banco.diaVencimento != null)
-                        _infoData(
-                            context, 'Vence', banco.diaVencimento!),
+                        _infoData(context, 'Vence', banco.diaVencimento!),
                     ],
                   ),
                   if (!paga) ...[
@@ -123,8 +131,9 @@ class _FaturaBancoScreenState extends State<FaturaBancoScreen> {
                           ? 'Fatura fechada. Marque como paga quando o valor for quitado.'
                           : 'Fatura aberta. O fechamento acontece no dia ${banco.diaFechamento ?? '—'}.',
                       style: TextStyle(
-                          color: context.cores.textoSuave,
-                          fontSize: 11.5),
+                        color: context.cores.textoSuave,
+                        fontSize: 11.5,
+                      ),
                     ),
                   ],
                 ],
@@ -133,21 +142,24 @@ class _FaturaBancoScreenState extends State<FaturaBancoScreen> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
-              title: Text('Fatura paga',
-                  style: TextStyle(
-                      color: context.cores.texto, fontSize: 14)),
+              title: Text(
+                'Fatura paga',
+                style: TextStyle(color: context.cores.texto, fontSize: 14),
+              ),
               subtitle: Text(
                 paga
                     ? 'Pagamento registrado em ${rotuloMesLongo(widget.mes)}'
                     : 'Marcar quando o valor for quitado',
                 style: TextStyle(
-                    color: context.cores.textoSuave, fontSize: 11.5),
+                  color: context.cores.textoSuave,
+                  fontSize: 11.5,
+                ),
               ),
               value: paga,
               activeTrackColor: context.cores.sucesso,
               activeThumbColor: Colors.white,
-              onChanged: (v) => vm.definirFaturaPagaNoMes(
-                  widget.bancoId, widget.mes, v),
+              onChanged: (v) =>
+                  vm.definirFaturaPagaNoMes(widget.bancoId, widget.mes, v),
             ),
             const SizedBox(height: 4),
             Campo(
@@ -175,7 +187,10 @@ class _FaturaBancoScreenState extends State<FaturaBancoScreen> {
               Text(
                 'Restante para completar a fatura: ${formatarMoeda(restante)}',
                 style: TextStyle(
-                    color: context.cores.sucesso, fontSize: 13, fontWeight: FontWeight.bold),
+                  color: context.cores.sucesso,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
               )
             else
               Text(
@@ -186,21 +201,24 @@ class _FaturaBancoScreenState extends State<FaturaBancoScreen> {
               Text(
                 'Compras excedem a fatura em ${formatarMoeda(excedente)}',
                 style: TextStyle(
-                    color: context.cores.perigo,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold),
+                  color: context.cores.perigo,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             if (faturaAtual > 0)
               Text(
                 'Fatura informada: ${formatarMoeda(faturaAtual)}',
-                style: TextStyle(color: context.cores.texto.withOpacity(0.38), fontSize: 12),
+                style: TextStyle(
+                  color: context.cores.texto.withValues(alpha: 0.38),
+                  fontSize: 12,
+                ),
               ),
             const SizedBox(height: 4),
             if (faturaAtual > 0)
               TextButton(
                 onPressed: () {
-                  vm.definirFaturaDoBancoNoMes(
-                      widget.bancoId, widget.mes, 0.0);
+                  vm.definirFaturaDoBancoNoMes(widget.bancoId, widget.mes, 0.0);
                   widget.onVoltar();
                 },
                 child: Row(
@@ -208,8 +226,10 @@ class _FaturaBancoScreenState extends State<FaturaBancoScreen> {
                   children: [
                     Icon(Icons.delete, color: context.cores.texto, size: 18),
                     SizedBox(width: 6),
-                    Text('Limpar fatura',
-                        style: TextStyle(color: context.cores.texto)),
+                    Text(
+                      'Limpar fatura',
+                      style: TextStyle(color: context.cores.texto),
+                    ),
                   ],
                 ),
               ),
@@ -221,42 +241,48 @@ class _FaturaBancoScreenState extends State<FaturaBancoScreen> {
                 onPressed: () {
                   final v = valorDeEntradaBr(_valor.text);
                   if (v <= 0) return;
-                  vm.definirFaturaDoBancoNoMes(
-                      widget.bancoId, widget.mes, v);
+                  vm.definirFaturaDoBancoNoMes(widget.bancoId, widget.mes, v);
                   widget.onVoltar();
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: context.cores.primaria,
                   foregroundColor: context.cores.texto,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
-                child: Text('Salvar Fatura',
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                child: Text(
+                  'Salvar Fatura',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
               ),
             ),
             const SizedBox(height: 16),
-            Text('HISTÓRICO',
-                style: TextStyle(
-                  color: context.cores.tituloSecao,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.1,
-                )),
+            Text(
+              'HISTÓRICO',
+              style: TextStyle(
+                color: context.cores.tituloSecao,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.1,
+              ),
+            ),
             const SizedBox(height: 6),
             ...List.generate(6, (i) {
               final mesHistorico = widget.mes.maisMeses(-i);
-              final statusMes =
-                  vm.statusFatura(widget.bancoId, mesHistorico);
+              final statusMes = vm.statusFatura(widget.bancoId, mesHistorico);
               final valorMes = vm.faturaInformadaDoBancoNoMes(
-                  widget.bancoId, mesHistorico);
+                widget.bancoId,
+                mesHistorico,
+              );
               return Container(
                 margin: const EdgeInsets.only(bottom: 6),
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 10, vertical: 7),
+                  horizontal: 10,
+                  vertical: 7,
+                ),
                 decoration: BoxDecoration(
-                  color: context.cores.superficie.withOpacity(0.4),
+                  color: context.cores.superficie.withValues(alpha: 0.4),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
@@ -272,9 +298,7 @@ class _FaturaBancoScreenState extends State<FaturaBancoScreen> {
                       ),
                     ),
                     Text(
-                      valorMes > 0
-                          ? formatarMoeda(valorMes)
-                          : '—',
+                      valorMes > 0 ? formatarMoeda(valorMes) : '—',
                       style: TextStyle(
                         color: context.cores.textoMedio,
                         fontSize: 12.5,
@@ -302,7 +326,7 @@ class _FaturaBancoScreenState extends State<FaturaBancoScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: cor.withOpacity(0.18),
+        color: cor.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
@@ -321,15 +345,19 @@ class _FaturaBancoScreenState extends State<FaturaBancoScreen> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(rotulo,
-            style: TextStyle(
-                color: context.cores.textoSuave, fontSize: 10)),
+        Text(
+          rotulo,
+          style: TextStyle(color: context.cores.textoSuave, fontSize: 10),
+        ),
         const SizedBox(width: 3),
-        Text('dia $dia',
-            style: TextStyle(
-                color: context.cores.texto,
-                fontSize: 12,
-                fontWeight: FontWeight.bold)),
+        Text(
+          'dia $dia',
+          style: TextStyle(
+            color: context.cores.texto,
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ],
     );
   }

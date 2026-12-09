@@ -61,6 +61,7 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
       });
     }
   }
+
   late Mes _mes;
   String? _aviso;
   bool _fixa = false;
@@ -105,8 +106,14 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
           onPressed: widget.onVoltar,
           icon: Icon(Icons.close, color: context.cores.textoSuave),
         ),
-        title: Text('Nova Compra',
-            style: TextStyle(color: context.cores.texto, fontSize: 18, fontWeight: FontWeight.bold)),
+        title: Text(
+          'Nova Compra',
+          style: TextStyle(
+            color: context.cores.texto,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
       body: Column(
         children: [
@@ -122,7 +129,9 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                       controller: _devedor,
                       focusNode: _focoDevedor,
                       style: TextStyle(
-                          color: context.cores.texto, fontSize: 16),
+                        color: context.cores.texto,
+                        fontSize: 16,
+                      ),
                       textCapitalization: TextCapitalization.words,
                       decoration: campoCores(''),
                     ),
@@ -136,7 +145,9 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                       controller: _descricao,
                       focusNode: _focoDescricao,
                       style: TextStyle(
-                          color: context.cores.texto, fontSize: 16),
+                        color: context.cores.texto,
+                        fontSize: 16,
+                      ),
                       keyboardType: TextInputType.text,
                       textCapitalization: TextCapitalization.sentences,
                       decoration: campoCores(''),
@@ -169,7 +180,10 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                           TextField(
                             controller: _valor,
                             focusNode: _focoValor,
-                            style: TextStyle(color: context.cores.texto, fontSize: 16),
+                            style: TextStyle(
+                              color: context.cores.texto,
+                              fontSize: 16,
+                            ),
                             keyboardType: TextInputType.number,
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
@@ -189,10 +203,13 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                             controller: _parcelas,
                             focusNode: _focoParcelas,
                             enabled: !_fixa,
-                            style: TextStyle(color: context.cores.texto, fontSize: 16),
+                            style: TextStyle(
+                              color: context.cores.texto,
+                              fontSize: 16,
+                            ),
                             keyboardType: TextInputType.number,
                             inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly
+                              FilteringTextInputFormatter.digitsOnly,
                             ],
                             decoration: campoCores(''),
                           ),
@@ -210,19 +227,27 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                     ),
                     child: SwitchListTile(
                       contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 2),
-                      title: Text('Repetir todo mês',
-                          style: TextStyle(
-                              color: context.cores.texto,
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold)),
+                        horizontal: 10,
+                        vertical: 2,
+                      ),
+                      title: Text(
+                        'Repetir todo mês',
+                        style: TextStyle(
+                          color: context.cores.texto,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       subtitle: Text(
-                          'Conta fixa: lança sozinha nos próximos meses',
-                          style:
-                              TextStyle(color: context.cores.textoSuave, fontSize: 12)),
+                        'Conta fixa: lança sozinha nos próximos meses',
+                        style: TextStyle(
+                          color: context.cores.textoSuave,
+                          fontSize: 12,
+                        ),
+                      ),
                       value: _fixa,
                       activeTrackColor: context.cores.sucesso,
-                      activeColor: Colors.white,
+                      activeThumbColor: Colors.white,
                       onChanged: (v) => setState(() => _fixa = v),
                     ),
                   ),
@@ -230,8 +255,13 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                   Campo(
                     'Cartão do lançamento',
                     vm.bancos.isEmpty
-                        ? Text('Cadastre um banco primeiro.',
-                            style: TextStyle(color: context.cores.textoSuave, fontSize: 13))
+                        ? Text(
+                            'Cadastre um banco primeiro.',
+                            style: TextStyle(
+                              color: context.cores.textoSuave,
+                              fontSize: 13,
+                            ),
+                          )
                         : Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
@@ -241,105 +271,131 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                                   spacing: 8,
                                   children: [
                                     ...vm.bancos.map((banco) {
-                                  final selecionado = banco.id == _bancoId;
-                                  return GestureDetector(
-                                    onTap: () =>
-                                        setState(() => _bancoId = banco.id),
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: selecionado
-                                            ? Color(banco.cor)
-                                            : context.cores.superficieElevada,
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(
-                                          color: selecionado
-                                              ? context.cores.texto
-                                              : context.cores.texto.withOpacity(0.12),
-                                          width: 1.5,
-                                        ),
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 6),
-                                      child: Row(
-                                        children: [
-                                          BancoLogo(
-                                              banco: banco,
-                                              tamanho: 30,
-                                              raio: 8),
-                                          const SizedBox(width: 8),
-                                          Text(
-                                            banco.nome,
-                                            style: TextStyle(
+                                      final selecionado = banco.id == _bancoId;
+                                      return GestureDetector(
+                                        onTap: () =>
+                                            setState(() => _bancoId = banco.id),
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color: selecionado
+                                                ? Color(banco.cor)
+                                                : context
+                                                      .cores
+                                                      .superficieElevada,
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                            border: Border.all(
                                               color: selecionado
-                                                  ? contrastePara(banco.cor)
-                                                  : context.cores.texto,
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w600,
+                                                  ? context.cores.texto
+                                                  : context.cores.texto
+                                                        .withValues(
+                                                          alpha: 0.12,
+                                                        ),
+                                              width: 1.5,
                                             ),
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }),
-                                GestureDetector(
-                                  onTap: widget.onNovoBanco,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: context.cores.superficieElevada,
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: context.cores.texto.withOpacity(0.12),
-                                        width: 1.5,
-                                      ),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 6),
-                                    child: Row(
-                                      children: [
-                                        SizedBox(
-                                          width: 30,
-                                          height: 30,
-                                          child: Center(
-                                            child: Icon(Icons.add,
-                                                color: context.cores.texto,
-                                                size: 20),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 6,
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              BancoLogo(
+                                                banco: banco,
+                                                tamanho: 30,
+                                                raio: 8,
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Text(
+                                                banco.nome,
+                                                style: TextStyle(
+                                                  color: selecionado
+                                                      ? contrastePara(banco.cor)
+                                                      : context.cores.texto,
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                        const SizedBox(width: 8),
-                                        Text('Novo',
-                                            style: TextStyle(
+                                      );
+                                    }),
+                                    GestureDetector(
+                                      onTap: widget.onNovoBanco,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color:
+                                              context.cores.superficieElevada,
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                          border: Border.all(
+                                            color: context.cores.texto
+                                                .withValues(alpha: 0.12),
+                                            width: 1.5,
+                                          ),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 6,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            SizedBox(
+                                              width: 30,
+                                              height: 30,
+                                              child: Center(
+                                                child: Icon(
+                                                  Icons.add,
+                                                  color: context.cores.texto,
+                                                  size: 20,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Text(
+                                              'Novo',
+                                              style: TextStyle(
                                                 color: context.cores.texto,
                                                 fontSize: 13,
-                                                fontWeight: FontWeight.w600)),
-                                      ],
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                     ),
+                                  ],
+                                ),
+                              ),
+                              TextButton.icon(
+                                onPressed: () async {
+                                  final id = await mostrarSeletorBanco(
+                                    context,
+                                    bancos: vm.bancos,
+                                    atual: _bancoId,
+                                  );
+                                  if (id != null) {
+                                    setState(() => _bancoId = id);
+                                  }
+                                },
+                                icon: Icon(
+                                  Icons.grid_view,
+                                  color: context.cores.azulClaro,
+                                  size: 16,
+                                ),
+                                label: Text(
+                                  'Ver todos em grade',
+                                  style: TextStyle(
+                                    color: context.cores.azulClaro,
+                                    fontSize: 13,
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                          TextButton.icon(
-                            onPressed: () async {
-                              final id = await mostrarSeletorBanco(
-                                context,
-                                bancos: vm.bancos,
-                                atual: _bancoId,
-                              );
-                              if (id != null) {
-                                setState(() => _bancoId = id);
-                              }
-                            },
-                            icon: Icon(Icons.grid_view,
-                                color: context.cores.azulClaro,
-                                size: 16),
-                            label: Text('Ver todos em grade',
-                                style: TextStyle(
-                                    color: context.cores.azulClaro,
-                                    fontSize: 13)),
-                          ),
-                        ],
-                      ),
                   ),
                   const SizedBox(height: 10),
                   Campo(
@@ -368,12 +424,13 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                                         color: selecionado
                                             ? context.cores.primaria
                                             : context.cores.superficieElevada,
-                                        borderRadius:
-                                            BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(10),
                                         border: Border.all(
                                           color: selecionado
                                               ? context.cores.texto
-                                              : context.cores.texto.withOpacity(0.12),
+                                              : context.cores.texto.withValues(
+                                                  alpha: 0.12,
+                                                ),
                                           width: 1.5,
                                         ),
                                       ),
@@ -425,17 +482,20 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                                 onTap: () => setState(() {
                                   _iconeArquivo = null;
                                   _iconeManual = false;
-                                  _iconeChave = IconesCompra
-                                      .chavePorDescricao(_descricao.text);
+                                  _iconeChave = IconesCompra.chavePorDescricao(
+                                    _descricao.text,
+                                  );
                                 }),
                                 child: Container(
                                   decoration: BoxDecoration(
                                     color: context.cores.perigo,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: Icon(Icons.close,
-                                      color: context.cores.texto,
-                                      size: 14),
+                                  child: Icon(
+                                    Icons.close,
+                                    color: context.cores.texto,
+                                    size: 14,
+                                  ),
                                 ),
                               ),
                             ),
@@ -446,17 +506,25 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                       const Spacer(),
                       TextButton.icon(
                         onPressed: _escolherImagemIcone,
-                        icon: Icon(Icons.photo_library,
-                            color: context.cores.azulClaro, size: 16),
-                        label: Text('Galeria',
-                            style: TextStyle(
-                                color: context.cores.azulClaro,
-                                fontSize: 13)),
+                        icon: Icon(
+                          Icons.photo_library,
+                          color: context.cores.azulClaro,
+                          size: 16,
+                        ),
+                        label: Text(
+                          'Galeria',
+                          style: TextStyle(
+                            color: context.cores.azulClaro,
+                            fontSize: 13,
+                          ),
+                        ),
                       ),
                       TextButton.icon(
                         onPressed: () async {
                           final chave = await mostrarSeletorIcone(
-                              context, _iconeChave);
+                            context,
+                            _iconeChave,
+                          );
                           if (chave != null) {
                             setState(() {
                               _iconeChave = chave;
@@ -464,12 +532,18 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                             });
                           }
                         },
-                        icon: Icon(Icons.grid_view,
-                            color: context.cores.azulClaro, size: 16),
-                        label: Text('Ver todos',
-                            style: TextStyle(
-                                color: context.cores.azulClaro,
-                                fontSize: 13)),
+                        icon: Icon(
+                          Icons.grid_view,
+                          color: context.cores.azulClaro,
+                          size: 16,
+                        ),
+                        label: Text(
+                          'Ver todos',
+                          style: TextStyle(
+                            color: context.cores.azulClaro,
+                            fontSize: 13,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -483,24 +557,27 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                     width: double.infinity,
                     height: 52,
                     child: ElevatedButton(
-                        onPressed: vm.bancos.isEmpty
-                            ? null
-                            : () {
-                                final v = valorDeEntradaBr(_valor.text);
-                                final p = _fixa
-                                    ? 1
-                                    : (int.tryParse(_parcelas.text) ?? 0);
-                                if (_descricao.text.trim().isEmpty ||
-                                    _devedor.text.trim().isEmpty ||
-                                    v <= 0 ||
-                                    (!_fixa && p < 1) ||
-                                    _bancoId == null) {
-                                  setState(() => _aviso =
-                                      'Preencha nome do devedor, descrição, valor e parcelas.');
-                                  return;
-                                }
+                      onPressed: vm.bancos.isEmpty
+                          ? null
+                          : () {
+                              final v = valorDeEntradaBr(_valor.text);
+                              final p = _fixa
+                                  ? 1
+                                  : (int.tryParse(_parcelas.text) ?? 0);
+                              if (_descricao.text.trim().isEmpty ||
+                                  _devedor.text.trim().isEmpty ||
+                                  v <= 0 ||
+                                  (!_fixa && p < 1) ||
+                                  _bancoId == null) {
+                                setState(
+                                  () => _aviso =
+                                      'Preencha nome do devedor, descrição, valor e parcelas.',
+                                );
+                                return;
+                              }
                               final comprador = vm.obterOuCriarComprador(
-                                  nome: _devedor.text.trim());
+                                nome: _devedor.text.trim(),
+                              );
                               vm.adicionarCompra(
                                 compradorId: comprador.id,
                                 bancoId: _bancoId!,
@@ -515,8 +592,10 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                               );
                               if (_devedor.text.trim().toLowerCase() !=
                                   (widget.nomePadrao?.trim().toLowerCase())) {
-                                setState(() => _aviso =
-                                    'Compra lançada para ${comprador.nome}.');
+                                setState(
+                                  () => _aviso =
+                                      'Compra lançada para ${comprador.nome}.',
+                                );
                               }
                               widget.onVoltar();
                             },
@@ -524,20 +603,30 @@ class _NovaCompraScreenState extends State<NovaCompraScreen> {
                         backgroundColor: context.cores.primaria,
                         foregroundColor: context.cores.texto,
                         disabledForegroundColor: context.cores.textoSuave,
-                        disabledBackgroundColor: context.cores.superficieElevada,
+                        disabledBackgroundColor:
+                            context.cores.superficieElevada,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14)),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                       ),
-                      child: Text('Salvar Compra',
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold)),
+                      child: Text(
+                        'Salvar Compra',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ),
                   if (_aviso != null) ...[
                     const SizedBox(height: 8),
-                    Text(_aviso!,
-                        style:
-                            TextStyle(color: context.cores.textoMedio, fontSize: 13)),
+                    Text(
+                      _aviso!,
+                      style: TextStyle(
+                        color: context.cores.textoMedio,
+                        fontSize: 13,
+                      ),
+                    ),
                   ],
                 ],
               ),

@@ -23,17 +23,16 @@ class SeletorCategoria extends StatelessWidget {
     return GestureDetector(
       onTap: () => onChanged(chave),
       child: Container(
-        padding:
-            const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
         decoration: BoxDecoration(
           color: ativo
-              ? Color(cor).withOpacity(0.22)
+              ? Color(cor).withValues(alpha: 0.22)
               : context.cores.superficieElevada,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: ativo
                 ? Color(cor)
-                : context.cores.texto.withOpacity(0.1),
+                : context.cores.texto.withValues(alpha: 0.1),
             width: ativo ? 1.4 : 1,
           ),
         ),

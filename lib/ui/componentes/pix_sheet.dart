@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../models/banco.dart';
 import '../../models/grupo.dart';
-import '../../ui/tema.dart';
 import '../../ui/temas.dart';
 import '../../util/formatadores.dart';
 import '../../util/pix.dart';
@@ -14,9 +13,9 @@ void cobrarTotalDevedor(
   required double valorTotal,
 }) {
   if (valorTotal <= 0) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Nada a receber neste mês.')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Nada a receber neste mês.')));
     return;
   }
   final comChave = grupos
@@ -24,14 +23,12 @@ void cobrarTotalDevedor(
       .toList();
   if (comChave.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-          content: Text('Cadastre a chave Pix na edição do banco.')),
+      const SnackBar(content: Text('Cadastre a chave Pix na edição do banco.')),
     );
     return;
   }
   if (comChave.length == 1) {
-    mostrarCobrancaPix(context,
-        banco: comChave.first.banco, valor: valorTotal);
+    mostrarCobrancaPix(context, banco: comChave.first.banco, valor: valorTotal);
     return;
   }
   showModalBottomSheet(
@@ -44,39 +41,48 @@ void cobrarTotalDevedor(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-              'Cobrar ${formatarMoeda(valorTotal)} via Pix. Qual chave usar?',
-              style: TextStyle(
-                  color: context.cores.texto, fontSize: 15, fontWeight: FontWeight.bold)),
+            'Cobrar ${formatarMoeda(valorTotal)} via Pix. Qual chave usar?',
+            style: TextStyle(
+              color: context.cores.texto,
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           const SizedBox(height: 8),
-          ...comChave.map((g) => ListTile(
-                leading: Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    g.banco.nome.trim().isNotEmpty
-                        ? g.banco.nome.trim().substring(0, 1).toUpperCase()
-                        : '?',
-                    style: TextStyle(
-                      color: Color(g.banco.cor),
-                      fontWeight: FontWeight.bold,
-                    ),
+          ...comChave.map(
+            (g) => ListTile(
+              leading: Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  g.banco.nome.trim().isNotEmpty
+                      ? g.banco.nome.trim().substring(0, 1).toUpperCase()
+                      : '?',
+                  style: TextStyle(
+                    color: Color(g.banco.cor),
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                title: Text(g.banco.nome,
-                    style: TextStyle(color: context.cores.texto)),
-                subtitle: Text(g.banco.chavePix!.trim(),
-                    style: TextStyle(color: context.cores.textoSuave, fontSize: 12)),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  mostrarCobrancaPix(context,
-                      banco: g.banco, valor: valorTotal);
-                },
-              )),
+              ),
+              title: Text(
+                g.banco.nome,
+                style: TextStyle(color: context.cores.texto),
+              ),
+              subtitle: Text(
+                g.banco.chavePix!.trim(),
+                style: TextStyle(color: context.cores.textoSuave, fontSize: 12),
+              ),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                mostrarCobrancaPix(context, banco: g.banco, valor: valorTotal);
+              },
+            ),
+          ),
         ],
       ),
     ),
@@ -91,8 +97,7 @@ void mostrarCobrancaPix(
   final chave = banco.chavePix?.trim() ?? '';
   if (chave.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-          content: Text('Cadastre a chave Pix na edição do banco.')),
+      const SnackBar(content: Text('Cadastre a chave Pix na edição do banco.')),
     );
     return;
   }
@@ -112,12 +117,19 @@ void mostrarCobrancaPix(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Cobrar via Pix',
-              style: TextStyle(
-                  color: context.cores.texto, fontSize: 17, fontWeight: FontWeight.bold)),
+          Text(
+            'Cobrar via Pix',
+            style: TextStyle(
+              color: context.cores.texto,
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(banco.nome.toUpperCase(),
-              style: TextStyle(color: context.cores.textoSuave, fontSize: 13)),
+          Text(
+            banco.nome.toUpperCase(),
+            style: TextStyle(color: context.cores.textoSuave, fontSize: 13),
+          ),
           const SizedBox(height: 8),
           Text(
             formatarMoeda(valor),
@@ -148,18 +160,20 @@ void mostrarCobrancaPix(
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: codigo));
                     ScaffoldMessenger.of(sheetContext).showSnackBar(
-                      const SnackBar(
-                          content: Text('Código Pix copiado.')),
+                      const SnackBar(content: Text('Código Pix copiado.')),
                     );
                   },
                   icon: Icon(Icons.copy, size: 18),
-                  label: Text('Copiar código',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: Text(
+                    'Copiar código',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: context.cores.primaria,
                     foregroundColor: context.cores.texto,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
               ),
@@ -173,13 +187,18 @@ void mostrarCobrancaPix(
                     );
                   },
                   icon: Icon(Icons.share, size: 18),
-                  label: Text('Enviar',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: Text(
+                    'Enviar',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: context.cores.texto,
-                    side: BorderSide(color: context.cores.texto.withOpacity(0.3)),
+                    side: BorderSide(
+                      color: context.cores.texto.withValues(alpha: 0.3),
+                    ),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
               ),

@@ -31,15 +31,18 @@ class MensagemVazia extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: context.cores.texto.withOpacity(0.04),
+        color: context.cores.texto.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.cores.texto.withOpacity(0.08)),
+        border: Border.all(color: context.cores.texto.withValues(alpha: 0.08)),
       ),
       padding: const EdgeInsets.all(16),
       child: Text(
         texto,
         textAlign: TextAlign.center,
-        style: TextStyle(color: context.cores.texto.withOpacity(0.54), fontSize: 14),
+        style: TextStyle(
+          color: context.cores.texto.withValues(alpha: 0.54),
+          fontSize: 14,
+        ),
       ),
     );
   }
@@ -86,9 +89,9 @@ class CabecalhoMes extends StatelessWidget {
     const corDestaque = Color(0xFF60A5FA);
     return Container(
       decoration: BoxDecoration(
-        color: context.cores.superficie.withOpacity(0.55),
+        color: context.cores.superficie.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.cores.texto.withOpacity(0.08)),
+        border: Border.all(color: context.cores.texto.withValues(alpha: 0.08)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
       child: Row(
@@ -101,8 +104,7 @@ class CabecalhoMes extends StatelessWidget {
               onTap: aoSelecionar == null
                   ? null
                   : () async {
-                      final escolhido =
-                          await escolherMesDialog(context, mes);
+                      final escolhido = await escolherMesDialog(context, mes);
                       if (escolhido != null) aoSelecionar!(escolhido);
                     },
               child: Column(
@@ -110,8 +112,7 @@ class CabecalhoMes extends StatelessWidget {
                   Text(
                     eAtual ? 'MÊS ATUAL' : 'MÊS',
                     style: TextStyle(
-                      color:
-                          eAtual ? corDestaque : context.cores.tituloSecao,
+                      color: eAtual ? corDestaque : context.cores.tituloSecao,
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.5,
@@ -125,9 +126,7 @@ class CabecalhoMes extends StatelessWidget {
                         rotuloMesLongo(mes).toUpperCase(),
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: eAtual
-                              ? corDestaque
-                              : context.cores.texto,
+                          color: eAtual ? corDestaque : context.cores.texto,
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.5,

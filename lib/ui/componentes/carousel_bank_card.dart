@@ -42,7 +42,7 @@ class CarouselBankCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.3),
+              color: Colors.black.withValues(alpha: 0.3),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -72,9 +72,11 @@ class CarouselBankCard extends StatelessWidget {
                 if (status != null)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 6, vertical: 2),
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
-                      color: corTexto.withOpacity(0.18),
+                      color: corTexto.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
@@ -103,7 +105,7 @@ class CarouselBankCard extends StatelessWidget {
                   ? 'inf ${formatarMoeda(faturaInformada)} · resta ${formatarMoeda(restante)}'
                   : 'resta ${formatarMoeda(restante)}',
               style: TextStyle(
-                color: corTexto.withOpacity(0.85),
+                color: corTexto.withValues(alpha: 0.85),
                 fontSize: 10.5,
                 fontWeight: FontWeight.w600,
               ),

@@ -47,13 +47,13 @@ void main() {
 
     vm.definirMesSelecionado(Mes(2026, 3));
 
-    final geradas =
-        vm.compras.where((c) => c.origemFixaId != null).toList();
+    final geradas = vm.compras.where((c) => c.origemFixaId != null).toList();
     expect(geradas.length, 3);
-    expect(
-      geradas.map((c) => c.data).toSet(),
-      {Mes(2026, 1), Mes(2026, 2), Mes(2026, 3)},
-    );
+    expect(geradas.map((c) => c.data).toSet(), {
+      Mes(2026, 1),
+      Mes(2026, 2),
+      Mes(2026, 3),
+    });
   });
 
   test('editar data mantem o pagamento pela parcela', () async {
@@ -74,11 +74,7 @@ void main() {
     final compra = vm.compras.last;
     vm.marcarPaga(compra.id, Mes(2026, 1), true);
 
-    vm.editarCompra(
-      compra.id,
-      data: Mes(2026, 2),
-      quantidadeParcelas: 3,
-    );
+    vm.editarCompra(compra.id, data: Mes(2026, 2), quantidadeParcelas: 3);
     final atualizada = vm.compras.firstWhere((c) => c.id == compra.id);
 
     expect(atualizada.pagaNoMes(Mes(2026, 1)), isFalse);
