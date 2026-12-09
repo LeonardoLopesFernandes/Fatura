@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fatura/data/fatura_view_model.dart';
 import 'package:fatura/ui/telas/banco_formulario_tela.dart';
+import 'package:fatura/ui/temas.dart';
 
 void main() {
   testWidgets('BancoFormulario (novo) monta sem erro', (tester) async {
@@ -12,8 +13,11 @@ void main() {
     await vm.carregar();
     await tester.pumpWidget(
       MaterialApp(
-        home: ChangeNotifierProvider<FaturaViewModel>.value(
-          value: vm,
+        home: MultiProvider(
+          providers: [
+            ChangeNotifierProvider<FaturaViewModel>.value(value: vm),
+            ChangeNotifierProvider<TemaProvider>.value(value: TemaProvider()),
+          ],
           child: MediaQuery(
             data: const MediaQueryData(size: Size(400, 800)),
             child: BancoFormulario(bancoExistente: null, onVoltar: () {}),
@@ -32,8 +36,11 @@ void main() {
     final banco = vm.bancos.first;
     await tester.pumpWidget(
       MaterialApp(
-        home: ChangeNotifierProvider<FaturaViewModel>.value(
-          value: vm,
+        home: MultiProvider(
+          providers: [
+            ChangeNotifierProvider<FaturaViewModel>.value(value: vm),
+            ChangeNotifierProvider<TemaProvider>.value(value: TemaProvider()),
+          ],
           child: MediaQuery(
             data: const MediaQueryData(size: Size(400, 800)),
             child: BancoFormulario(bancoExistente: banco, onVoltar: () {}),
